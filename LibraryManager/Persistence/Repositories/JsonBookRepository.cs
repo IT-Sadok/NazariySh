@@ -1,4 +1,4 @@
-﻿using LibraryManager.Models;
+﻿using LibraryManager.Persistence.Entities;
 using System.Text.Json;
 
 namespace LibraryManager.Persistence.Repositories;

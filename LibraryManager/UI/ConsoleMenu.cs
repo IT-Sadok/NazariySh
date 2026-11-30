@@ -1,5 +1,6 @@
 ﻿using LibraryManager.DTOs;
 using LibraryManager.Exceptions;
+using LibraryManager.Persistence.Enums;
 using LibraryManager.Services;
 
 namespace LibraryManager.UI;
@@ -86,7 +87,7 @@ public class ConsoleMenu
         var author = AskInput("Author: ");
         var year = AskIntInput("Year: ");
 
-        _bookService.Add(new CreateBookDto(code, title, author, year));
+        _bookService.Add(new CreateBookRequest(code, title, author, year));
         Console.WriteLine("Book added successfully.");
     }
 
@@ -126,7 +127,7 @@ public class ConsoleMenu
         Print(_bookService.GetAllBooks());
     }
 
-    private static void Print(IReadOnlyList<BookDto> books)
+    private static void Print(IReadOnlyList<BookModel> books)
     {
         if (books.Count == 0)
         {
@@ -136,11 +137,11 @@ public class ConsoleMenu
 
         foreach (var b in books)
         {
-            var status = b.IsAvailable ? "available" : "borrowed";
+            var status = b.Status.ToDisplayName();
             Console.WriteLine($"[{b.Code}] {b.Title} - {b.Author}, {b.Year} ({status})");
         }
 
-        var borrowedCount = books.Count(b => !b.IsAvailable);
+        var borrowedCount = books.Count(b => b.Status == BookStatus.Borrowed);
         Console.WriteLine($"Total: {books.Count}, borrowed: {borrowedCount}");
     }
 

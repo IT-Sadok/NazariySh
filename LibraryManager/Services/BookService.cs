@@ -1,6 +1,7 @@
 ﻿using LibraryManager.DTOs;
 using LibraryManager.Exceptions;
-using LibraryManager.Models;
+using LibraryManager.Persistence.Entities;
+using LibraryManager.Persistence.Enums;
 using LibraryManager.Persistence.Repositories;
 
 namespace LibraryManager.Services;
@@ -19,7 +20,7 @@ public class BookService : IBookService
             .ToDictionary(g => g.Key, g => g.First());
     }
 
-    public void Add(CreateBookDto book)
+    public void Add(CreateBookRequest book)
     {
         ArgumentNullException.ThrowIfNull(book);
 
@@ -50,23 +51,23 @@ public class BookService : IBookService
 
     public void Borrow(string code)
     {
-        UpdateAvailability(code, isAvailable: false);
+        ChangeStatus(code, from: BookStatus.Available, to: BookStatus.Borrowed);
     }
 
     public void Return(string code)
     {
-        UpdateAvailability(code, isAvailable: true);
+        ChangeStatus(code, from: BookStatus.Borrowed, to: BookStatus.Available);
     }
 
-    public IReadOnlyList<BookDto> GetAllBooks()
+    public IReadOnlyList<BookModel> GetAllBooks()
     {
         return _books.Values
             .OrderBy(b => b.Code, StringComparer.Ordinal)
-            .Select(MapToDto)
+            .Select(MapToModel)
             .ToList();
     }
 
-    public IReadOnlyList<BookDto> Search(string query)
+    public IReadOnlyList<BookModel> Search(string query)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
 
@@ -75,7 +76,7 @@ public class BookService : IBookService
                 b.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
                 || b.Author.Contains(query, StringComparison.OrdinalIgnoreCase))
             .OrderBy(b => b.Code, StringComparer.Ordinal)
-            .Select(MapToDto)
+            .Select(MapToModel)
             .ToList();
     }
 
@@ -85,33 +86,33 @@ public class BookService : IBookService
 
         if (!_books.TryGetValue(code.Trim(), out var book))
         {
-            throw new BookNotFoundException(code);
+            throw new NotFoundException($"Book with code '{code}' was not found.");
         }
 
         return book;
     }
 
-    private void UpdateAvailability(string code, bool isAvailable)
+    private void ChangeStatus(string code, BookStatus from, BookStatus to)
     {
         var book = FindBook(code);
 
-        if (book.IsAvailable == isAvailable)
+        if (book.Status != from)
         {
-            throw new InvalidBookStatusException(book.Code, isAvailable);
+            throw new InvalidBookStatusException(book.Code, book.Status, from);
         }
 
-        book.IsAvailable = isAvailable;
-        SaveOrRollback(() => book.IsAvailable = !isAvailable);
+        book.Status = to;
+        SaveOrRollback(() => book.Status = from);
     }
 
-    private static BookDto MapToDto(Book book)
+    private static BookModel MapToModel(Book book)
     {
-        return new BookDto(
+        return new BookModel(
             book.Code,
             book.Title,
             book.Author,
             book.Year,
-            book.IsAvailable);
+            book.Status);
     }
 
     private void SaveOrRollback(Action rollback)

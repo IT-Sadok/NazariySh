@@ -1,4 +1,6 @@
-﻿namespace LibraryManager.Models;
+﻿using LibraryManager.Persistence.Enums;
+
+namespace LibraryManager.Persistence.Entities;
 
 public class Book
 {
@@ -10,5 +12,5 @@ public class Book
 
     public int Year { get; set; }
 
-    public bool IsAvailable { get; set; } = true;
+    public BookStatus Status { get; set; } = BookStatus.Available;
 }

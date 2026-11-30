@@ -1,6 +1,6 @@
 namespace LibraryManager.DTOs;
 
-public record CreateBookDto(
+public record CreateBookRequest(
     string Code,
     string Title,
     string Author,

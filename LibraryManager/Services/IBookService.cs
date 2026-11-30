@@ -4,7 +4,7 @@ namespace LibraryManager.Services;
 
 public interface IBookService
 {
-    void Add(CreateBookDto book);
+    void Add(CreateBookRequest book);
 
     void Remove(string code);
 
@@ -12,7 +12,7 @@ public interface IBookService
 
     void Return(string code);
 
-    IReadOnlyList<BookDto> Search(string query);
+    IReadOnlyList<BookModel> Search(string query);
 
-    IReadOnlyList<BookDto> GetAllBooks();
+    IReadOnlyList<BookModel> GetAllBooks();
 }

@@ -1,4 +1,4 @@
-﻿using LibraryManager.Models;
+﻿using LibraryManager.Persistence.Entities;
 
 namespace LibraryManager.Persistence.Repositories;
 
