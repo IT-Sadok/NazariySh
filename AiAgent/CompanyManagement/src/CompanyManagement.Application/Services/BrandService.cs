@@ -1,0 +1,31 @@
+using CompanyManagement.Application.Common;
+using CompanyManagement.Application.DTOs.Brands;
+using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Repositories;
+using CompanyManagement.Domain.Exceptions;
+
+namespace CompanyManagement.Application.Services;
+
+public class BrandService(IBrandRepository brands, TimeProvider timeProvider) : IBrandService
+{
+    public async Task<IReadOnlyList<BrandResponse>> GetAllAsync(bool activeOnly, CancellationToken cancellationToken)
+    {
+        DateOnly? activeOn = activeOnly ? timeProvider.GetToday() : null;
+        var all = await brands.GetAllAsync(activeOn, cancellationToken);
+        return all.Select(BrandResponse.From).ToList();
+    }
+
+    public async Task<BrandResponse> GetByIdAsync(int brandId, CancellationToken cancellationToken)
+    {
+        var brand = await brands.FindAsync(brandId, cancellationToken)
+            ?? throw new NotFoundException($"Brand '{brandId}' was not found.");
+
+        return BrandResponse.From(brand);
+    }
+
+    public async Task<IReadOnlyList<BrandResponse>> GetByClientAsync(int clientId, CancellationToken cancellationToken)
+    {
+        var byClient = await brands.GetByClientAsync(clientId, cancellationToken);
+        return byClient.Select(BrandResponse.From).ToList();
+    }
+}
