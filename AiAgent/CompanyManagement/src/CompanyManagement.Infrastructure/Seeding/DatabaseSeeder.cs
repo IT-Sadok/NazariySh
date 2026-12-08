@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CompanyManagement.Infrastructure.Seeding;
 
-internal sealed class DatabaseSeeder(CompanyDbContext db, TimeProvider timeProvider) : IDatabaseSeeder
+internal sealed class DatabaseSeeder(CompanyDbContext db, ITimeProvider clock) : IDatabaseSeeder
 {
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
@@ -35,7 +35,7 @@ internal sealed class DatabaseSeeder(CompanyDbContext db, TimeProvider timeProvi
 
     private async Task SeedAsync(CancellationToken cancellationToken)
     {
-        var data = SeedData.Create(timeProvider.GetUtcNow());
+        var data = SeedData.Create(clock.UtcNow);
 
         db.Clients.AddRange(data.Clients);
         db.Brands.AddRange(data.Brands);

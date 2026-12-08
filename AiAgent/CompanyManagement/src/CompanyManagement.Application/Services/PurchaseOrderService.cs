@@ -10,7 +10,7 @@ public class PurchaseOrderService(
     IPurchaseOrderRepository purchaseOrders,
     IPoBalanceService balances,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider) : IPurchaseOrderService
+    ITimeProvider clock) : IPurchaseOrderService
 {
     public async Task<PurchaseOrderResponse> GetByIdAsync(int poId, CancellationToken cancellationToken)
     {
@@ -49,7 +49,7 @@ public class PurchaseOrderService(
             Amount = request.AddAmount,
             Currency = po.Currency
         });
-        po.LastSyncedAt = timeProvider.GetUtcNow();
+        po.LastSyncedAt = clock.UtcNow;
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }

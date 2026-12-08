@@ -1,4 +1,3 @@
-using CompanyManagement.Application.Common;
 using CompanyManagement.Application.DTOs.Invoices;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
@@ -12,7 +11,7 @@ public class InvoiceService(
     IPurchaseOrderRepository purchaseOrders,
     ISupplierRepository suppliers,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider) : IInvoiceService
+    ITimeProvider clock) : IInvoiceService
 {
     public async Task<IReadOnlyList<InvoiceResponse>> GetByBrandAsync(int brandId, DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
     {
@@ -27,7 +26,7 @@ public class InvoiceService(
             throw new ValidationException("Amount must be positive.");
         }
 
-        var today = timeProvider.GetToday();
+        var today = clock.Today;
         var po = await purchaseOrders.FindActiveForUpdateAsync(request.BrandId, today, cancellationToken)
             ?? throw new NotFoundException($"Brand '{request.BrandId}' has no active PO.");
 
@@ -46,7 +45,7 @@ public class InvoiceService(
             Currency = po.Currency
         };
         invoices.Add(invoice);
-        po.LastSyncedAt = timeProvider.GetUtcNow();
+        po.LastSyncedAt = clock.UtcNow;
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return InvoiceResponse.From(invoice);

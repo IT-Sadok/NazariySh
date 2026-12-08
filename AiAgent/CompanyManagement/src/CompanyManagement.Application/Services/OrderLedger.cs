@@ -10,7 +10,7 @@ public class OrderLedger(
     IExecutedOrderRepository orders,
     IUnitOfWork unitOfWork,
     IOrderExecutionLock executionLock,
-    TimeProvider timeProvider) : IOrderLedger
+    ITimeProvider clock) : IOrderLedger
 {
     public async Task<OrderResult> ExecuteAsync(string idempotencyKey, OrderFingerprint request, Func<Task<OrderDraft>> placeOrder, CancellationToken cancellationToken)
     {
@@ -47,7 +47,7 @@ public class OrderLedger(
                 Amount = draft.Amount,
                 Currency = draft.Currency,
                 IdempotencyKey = idempotencyKey,
-                CreatedAt = timeProvider.GetUtcNow()
+                CreatedAt = clock.UtcNow
             };
             orders.Add(order);
 

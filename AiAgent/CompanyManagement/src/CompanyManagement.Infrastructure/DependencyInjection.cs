@@ -3,6 +3,7 @@ using CompanyManagement.Application.Repositories;
 using CompanyManagement.Infrastructure.Data;
 using CompanyManagement.Infrastructure.Repositories;
 using CompanyManagement.Infrastructure.Seeding;
+using CompanyManagement.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,7 @@ public static class DependencyInjection
 
         services.AddDbContext<CompanyDbContext>(options => options.UseNpgsql(connectionString));
 
+        services.AddSingleton<ITimeProvider, SystemTimeProvider>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IClientRepository, ClientRepository>();
         services.AddScoped<IBrandRepository, BrandRepository>();
