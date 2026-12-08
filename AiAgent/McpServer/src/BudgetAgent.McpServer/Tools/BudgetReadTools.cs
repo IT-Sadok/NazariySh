@@ -29,8 +29,8 @@ public class BudgetReadTools(
 
     [McpServerTool(Name = "get_budget_snapshot", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Returns the precomputed budget state of a brand's active PO: PO total, allocated to campaigns, available to allocate, " +
-                 "delivered and invoiced spend, remaining balances, per-campaign budget with delivered and committed (already-ordered placements and supplier switches) spend, burn rate per day, pacing ratio (1.00 = on plan), projected depletion date, " +
-                 "projected end spend, forecast uncertainty (CV), per-supplier spend and effectiveness, campaigns, asOf and dataQualityFlags. " +
+                 "delivered and invoiced spend, remaining balances, per-campaign budget with delivered and committed spend (placement orders not yet delivered), burn rate per day, pacing ratio (1.00 = on plan), projected depletion date, " +
+                 "projected end spend (including committed orders), forecast uncertainty (CV), per-supplier spend and effectiveness, campaigns, asOf and dataQualityFlags. " +
                  "Amounts are in the PO currency. Start every budget question with this tool. If dataQualityFlags is not empty, the data " +
                  "cannot be trusted for spending decisions.")]
     public async Task<BudgetSnapshot> GetBudgetSnapshot(

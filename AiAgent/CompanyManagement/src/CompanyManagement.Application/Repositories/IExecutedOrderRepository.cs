@@ -10,7 +10,7 @@ public interface IExecutedOrderRepository
 
     Task<IReadOnlyList<ExecutedOrder>> GetAllAsync(int? brandId, CancellationToken cancellationToken);
 
-    Task<decimal> SumCommittedByCampaignAsync(int campaignId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ExecutedOrder>> GetPlacementOrdersByCampaignAsync(int campaignId, CancellationToken cancellationToken);
 
     void Add(ExecutedOrder order);
 }

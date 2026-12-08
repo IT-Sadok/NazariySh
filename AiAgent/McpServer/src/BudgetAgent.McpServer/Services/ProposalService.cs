@@ -81,6 +81,12 @@ public class ProposalService(ICompanyApiClient companyApi, ISnapshotService snap
             {
                 throw ToolErrors.Invalid("SwitchSupplier needs two different, existing supplier ids in fromSupplierId and toSupplierId.");
             }
+
+            var deliveries = await companyApi.GetDeliveriesAsync(request.BrandId, campaign.StartDate, campaign.EndDate, ct);
+            if (!deliveries.Any(d => d.CampaignId == campaign.Id && d.SupplierId == fromSupplierId))
+            {
+                throw ToolErrors.Invalid($"fromSupplierId {fromSupplierId} has no deliveries on campaign {campaign.Id}, so there is no budget to move away from it.");
+            }
         }
     }
 }

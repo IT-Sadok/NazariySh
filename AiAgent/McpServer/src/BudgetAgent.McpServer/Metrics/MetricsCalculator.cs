@@ -35,15 +35,17 @@ public class MetricsCalculator
         var burnRate = windowDays > 0 ? dailyCosts.Sum() / windowDays : 0m;
         var forecastCv = CoefficientOfVariation(dailyCosts);
 
+        var committed = input.Campaigns.Sum(c => c.Committed);
         var allocatedRemaining = allocated - delivered;
+        var uncommittedRemaining = allocatedRemaining - committed;
         DateOnly? depletion = null;
-        if (allocatedRemaining <= 0)
+        if (uncommittedRemaining <= 0)
         {
             depletion = today;
         }
         else if (burnRate > 0)
         {
-            depletion = today.AddDays((int)Math.Ceiling(allocatedRemaining / burnRate));
+            depletion = today.AddDays((int)Math.Ceiling(uncommittedRemaining / burnRate));
         }
 
         var flags = new List<DataQualityFlag>();
@@ -89,7 +91,7 @@ public class MetricsCalculator
             DaysElapsed = daysElapsed,
             DaysRemaining = daysRemaining,
             ProjectedDepletionDate = depletion,
-            ProjectedEndSpend = Money(delivered + burnRate * daysRemaining),
+            ProjectedEndSpend = Money(delivered + committed + burnRate * daysRemaining),
             ForecastCv = Math.Round(forecastCv, 2),
             Suppliers = SupplierBreakdown(input.Suppliers, deliveries, delivered),
             Campaigns = input.Campaigns

@@ -16,11 +16,16 @@ public class SnapshotService(
     IOptions<MetricsOptions> metricsOptions,
     ITimeProvider clock) : ISnapshotService
 {
-    public async Task<PurchaseOrderDto> GetActivePoAsync(int brandId, CancellationToken ct)
+    public async Task<PurchaseOrderDto?> FindActivePoAsync(int brandId, CancellationToken ct)
     {
         var pos = await companyApi.GetPurchaseOrdersAsync(brandId, ct);
         var today = clock.Today;
-        return pos.FirstOrDefault(p => p.StartDate <= today && p.EndDate >= today)
+        return pos.FirstOrDefault(p => p.StartDate <= today && p.EndDate >= today);
+    }
+
+    public async Task<PurchaseOrderDto> GetActivePoAsync(int brandId, CancellationToken ct)
+    {
+        return await FindActivePoAsync(brandId, ct)
             ?? throw ToolErrors.NotFound($"Brand '{brandId}' has no active PO.");
     }
 
@@ -48,7 +53,7 @@ public class SnapshotService(
             PoTotal = po.Total,
             MixedCurrency = po.Lines.Any(l => !string.Equals(l.Currency, po.Currency, StringComparison.OrdinalIgnoreCase)),
             Campaigns = campaigns
-                .Select(c => new CampaignInput(c.Id, c.Name, c.Budget, CommittedFor(orders, c.Id)))
+                .Select(c => new CampaignInput(c.Id, c.Name, c.Budget, CommittedFor(orders, deliveries, c.Id)))
                 .ToList(),
             Suppliers = suppliers.Select(s => new SupplierInput(s.Id, s.Name)).ToList(),
             Deliveries = deliveries
@@ -62,10 +67,20 @@ public class SnapshotService(
         return new MetricsCalculator(metricsOptions.Value).Calculate(input, clock.UtcNow);
     }
 
-    private static decimal CommittedFor(IReadOnlyList<ExecutedOrderDto> orders, int campaignId)
+    // A placement order stays committed until that placement has delivered its amount after the order date. A supplier switch only moves budget, so it commits nothing.
+    private static decimal CommittedFor(IReadOnlyList<ExecutedOrderDto> orders, IReadOnlyList<DeliveryDto> deliveries, int campaignId)
     {
         return orders
-            .Where(o => o.CampaignId == campaignId && o.Kind is "PlacementOrder" or "SupplierSwitch")
-            .Sum(o => o.Amount);
+            .Where(o => o.CampaignId == campaignId && o.Kind == "PlacementOrder" && o.PlacementId is not null)
+            .GroupBy(o => o.PlacementId!.Value)
+            .Sum(placement =>
+            {
+                var orderedOn = DateOnly.FromDateTime(placement.Min(o => o.CreatedAt).UtcDateTime);
+                var deliveredSince = deliveries
+                    .Where(d => d.CampaignId == campaignId && d.PlacementId == placement.Key && d.Date > orderedOn)
+                    .Sum(d => d.Cost);
+
+                return Math.Max(0m, placement.Sum(o => o.Amount) - deliveredSince);
+            });
     }
 }

@@ -1,0 +1,38 @@
+using BudgetAgent.Application.Audit;
+using BudgetAgent.Application.Budget;
+using BudgetAgent.Application.DTOs.Audit;
+using BudgetAgent.Application.DTOs.Notifications;
+using BudgetAgent.Application.Exceptions;
+using BudgetAgent.Application.Notifications;
+
+namespace BudgetAgent.Application.Monitoring;
+
+public class MonitoringService(INotificationStore notifications, IAuditLog audit, IBudgetDataReader dataReader) : IMonitoringService
+{
+    public async Task<IReadOnlyList<Notification>> GetNotificationsAsync(string userId, int? brandId, CancellationToken cancellationToken)
+    {
+        var brands = await dataReader.ListActiveBrandIdsAsync(userId, cancellationToken);
+        return notifications.List(brandId).Where(n => brands.Contains(n.BrandId)).ToList();
+    }
+
+    public IReadOnlyList<AuditEvent> GetRun(string userId, string runId)
+    {
+        var owner = audit.GetRunOwner(runId);
+        if (owner is null)
+        {
+            return [];
+        }
+
+        if (owner != userId)
+        {
+            throw new RunAccessDeniedException($"User '{userId}' has no access to run '{runId}'.");
+        }
+
+        return audit.GetRun(runId);
+    }
+
+    public IReadOnlyList<AuditEvent> GetRecent(string userId, int limit)
+    {
+        return audit.Recent(limit, userId);
+    }
+}

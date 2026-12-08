@@ -40,8 +40,11 @@ public class CampaignService(ICampaignRepository campaigns, IDeliveryRepository 
         var campaign = await campaigns.FindAsync(campaignId, cancellationToken)
             ?? throw new NotFoundException($"Campaign '{campaignId}' was not found.");
 
-        var delivered = await deliveries.SumCostByCampaignAsync(campaignId, cancellationToken);
-        var committed = await orders.SumCommittedByCampaignAsync(campaignId, cancellationToken);
+        var campaignDeliveries = await deliveries.GetByCampaignAsync(campaignId, cancellationToken);
+        var placementOrders = await orders.GetPlacementOrdersByCampaignAsync(campaignId, cancellationToken);
+
+        var delivered = campaignDeliveries.Sum(d => d.Cost);
+        var committed = CommittedSpendCalculator.Outstanding(placementOrders, campaignDeliveries);
         return campaign.Budget - delivered - committed;
     }
 }

@@ -13,7 +13,12 @@ public class BrandService(ICompanyApiClient companyApi, ISnapshotService snapsho
         var items = new List<ActiveBrand>();
         foreach (var brand in brands)
         {
-            var po = await snapshots.GetActivePoAsync(brand.Id, ct);
+            var po = await snapshots.FindActivePoAsync(brand.Id, ct);
+            if (po is null)
+            {
+                continue;
+            }
+
             items.Add(new ActiveBrand(brand.Id, brand.Name, po.Id, po.StartDate, po.EndDate, po.Currency));
         }
 

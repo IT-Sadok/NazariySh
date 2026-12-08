@@ -8,7 +8,7 @@ public interface IDeliveryRepository
 
     Task<decimal> SumCostByBrandAsync(int brandId, DateOnly from, DateOnly to, CancellationToken cancellationToken);
 
-    Task<decimal> SumCostByCampaignAsync(int campaignId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<DeliveryRecord>> GetByCampaignAsync(int campaignId, CancellationToken cancellationToken);
 
     Task<bool> ExistsForCampaignSupplierAsync(int campaignId, int supplierId, CancellationToken cancellationToken);
 }

@@ -1,0 +1,154 @@
+using BudgetAgent.Application.Audit;
+using BudgetAgent.Application.Budget;
+using BudgetAgent.Application.Common;
+using BudgetAgent.Application.Exceptions;
+using BudgetAgent.Application.Notifications;
+using BudgetAgent.Application.Policy;
+using BudgetAgent.Application.Proposals;
+using BudgetAgent.Domain.Enums;
+using BudgetAgent.Domain.Exceptions;
+using BudgetAgent.Domain.Models;
+using BudgetAgent.Domain.Proposals;
+using Microsoft.Extensions.Logging;
+
+namespace BudgetAgent.Application.Execution;
+
+public class ProposalExecutor(
+    IProposalStore store,
+    ICompanyOrderGateway orderGateway,
+    IBudgetDataReader dataReader,
+    IPolicyState policyState,
+    INotificationStore notifications,
+    IAuditLog audit,
+    ITimeProvider clock,
+    ILogger<ProposalExecutor> logger) : IProposalExecutor
+{
+    private static readonly TimeSpan ExecutionTimeout = TimeSpan.FromSeconds(60);
+
+    private readonly SemaphoreSlim _gate = new(1, 1);
+
+    // Deliberately not tied to the caller's request: once an order may be placed, its outcome must be recorded even if the client disconnects.
+    public async Task ExecuteAsync(Proposal proposal, string actor)
+    {
+        if (proposal.Status == ProposalStatus.Executed)
+        {
+            return;
+        }
+
+        if (proposal.Status is not (ProposalStatus.Accepted or ProposalStatus.AutoApproved))
+        {
+            throw new InvalidProposalStateException($"Proposal '{proposal.Id}' is {proposal.Status} and cannot be executed.");
+        }
+
+        using var timeout = new CancellationTokenSource(ExecutionTimeout);
+        var entered = false;
+        try
+        {
+            await _gate.WaitAsync(timeout.Token);
+            entered = true;
+            await ExecuteExclusiveAsync(proposal, actor, timeout.Token);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Execution of proposal {ProposalId} failed", proposal.Id);
+            if (proposal.Status is ProposalStatus.Accepted or ProposalStatus.AutoApproved)
+            {
+                Fail(proposal, actor, FailureReason(ex));
+            }
+        }
+        finally
+        {
+            if (entered)
+            {
+                _gate.Release();
+            }
+        }
+    }
+
+    private async Task ExecuteExclusiveAsync(Proposal proposal, string actor, CancellationToken cancellationToken)
+    {
+        var failure = await PreflightAsync(proposal, cancellationToken);
+        if (failure is not null)
+        {
+            Fail(proposal, actor, failure);
+            return;
+        }
+
+        var action = proposal.Action;
+        var order = await SendAsync(action, cancellationToken);
+        proposal.ExecutionOrderId = order.Id;
+
+        if (order.Replayed)
+        {
+            store.Transition(proposal, ProposalStatus.Executed, actor, $"Company API already had order {order.Id} for this idempotency key; nothing new was placed.", clock.UtcNow);
+            audit.Write(proposal.RunId, "ProposalExecutionReplayed", new { proposalId = proposal.Id, order, actor });
+            notifications.Add("Info", action.BrandId, "Action was already executed",
+                $"{action.Type} {action.Amount:N2} {action.Currency} had already been placed (order {order.Id}); nothing new was ordered.", proposal.Id, proposal.RunId);
+            return;
+        }
+
+        store.Transition(proposal, ProposalStatus.Executed, actor, $"Company API order {order.Id}.", clock.UtcNow);
+        audit.Write(proposal.RunId, "ProposalExecuted", new { proposalId = proposal.Id, order, actor });
+        notifications.Add("Info", action.BrandId, "Action executed",
+            $"{action.Type} {action.Amount:N2} {action.Currency} executed (order {order.Id}).", proposal.Id, proposal.RunId);
+    }
+
+    private async Task<string?> PreflightAsync(Proposal proposal, CancellationToken cancellationToken)
+    {
+        if (proposal.Status == ProposalStatus.AutoApproved && policyState.Current.KillSwitch)
+        {
+            return "Kill switch was turned on before execution.";
+        }
+
+        try
+        {
+            var snapshot = await dataReader.GetSnapshotAsync(proposal.Action.BrandId, SystemUser.Id, cancellationToken);
+            var available = snapshot.AvailableFor(proposal.Action);
+            return proposal.Action.Amount > available
+                ? $"Amount {proposal.Action.Amount} now exceeds the available balance {available} {snapshot.Currency}."
+                : null;
+        }
+        catch (BudgetDataUnavailableException ex)
+        {
+            return $"Could not re-check the budget: {ex.Message}";
+        }
+    }
+
+    private Task<PlacedOrder> SendAsync(ProposedAction action, CancellationToken cancellationToken)
+    {
+        return action.Type switch
+        {
+            ActionType.TopUp => orderGateway.IncreaseCampaignBudgetAsync(
+                Required(action.CampaignId), action.Amount, action.Currency, action.IdempotencyKey, cancellationToken),
+            ActionType.BuyPlacements => orderGateway.OrderPlacementAsync(
+                action.BrandId, Required(action.CampaignId), Required(action.PlacementId), action.Amount, action.Currency, action.IdempotencyKey, cancellationToken),
+            ActionType.SwitchSupplier => orderGateway.SwitchSupplierAsync(
+                action.BrandId, Required(action.CampaignId), Required(action.FromSupplierId), Required(action.ToSupplierId), action.Amount, action.Currency, action.IdempotencyKey, cancellationToken),
+            _ => throw new InvalidProposalStateException($"{action.Type} cannot be executed.")
+        };
+    }
+
+    private void Fail(Proposal proposal, string actor, string reason)
+    {
+        proposal.FailureReason = reason;
+        store.Transition(proposal, ProposalStatus.Failed, actor, reason, clock.UtcNow);
+        audit.Write(proposal.RunId, "ProposalFailed", new { proposalId = proposal.Id, reason });
+        notifications.Add("Warning", proposal.Action.BrandId, "Action failed", reason, proposal.Id, proposal.RunId);
+    }
+
+    private static string FailureReason(Exception exception)
+    {
+        return exception switch
+        {
+            OperationCanceledException =>
+                $"Execution did not finish within {ExecutionTimeout.TotalSeconds:0} seconds. The company API may still have placed the order, so check its orders before proposing again.",
+            OrderGatewayException => exception.Message,
+            _ => $"Execution failed: {exception.Message}"
+        };
+    }
+
+    private static int Required(int? value)
+    {
+        return value ?? throw new InvalidProposalStateException("Proposal is missing a required target id.");
+    }
+}

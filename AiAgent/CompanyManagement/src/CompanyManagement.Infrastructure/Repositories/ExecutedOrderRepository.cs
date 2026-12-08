@@ -29,11 +29,12 @@ public class ExecutedOrderRepository(CompanyDbContext db) : IExecutedOrderReposi
         return await orders.OrderBy(o => o.Id).ToListAsync(cancellationToken);
     }
 
-    public async Task<decimal> SumCommittedByCampaignAsync(int campaignId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ExecutedOrder>> GetPlacementOrdersByCampaignAsync(int campaignId, CancellationToken cancellationToken)
     {
         return await db.ExecutedOrders
-            .Where(o => o.CampaignId == campaignId && (o.Kind == OrderKinds.PlacementOrder || o.Kind == OrderKinds.SupplierSwitch))
-            .SumAsync(o => o.Amount, cancellationToken);
+            .AsNoTracking()
+            .Where(o => o.CampaignId == campaignId && o.Kind == OrderKinds.PlacementOrder)
+            .ToListAsync(cancellationToken);
     }
 
     public void Add(ExecutedOrder order)

@@ -31,9 +31,9 @@ public class DeliveryRepository(CompanyDbContext db) : IDeliveryRepository
             .SumAsync(d => d.Cost, cancellationToken);
     }
 
-    public async Task<decimal> SumCostByCampaignAsync(int campaignId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<DeliveryRecord>> GetByCampaignAsync(int campaignId, CancellationToken cancellationToken)
     {
-        return await db.Deliveries.Where(d => d.CampaignId == campaignId).SumAsync(d => d.Cost, cancellationToken);
+        return await db.Deliveries.AsNoTracking().Where(d => d.CampaignId == campaignId).ToListAsync(cancellationToken);
     }
 
     public async Task<bool> ExistsForCampaignSupplierAsync(int campaignId, int supplierId, CancellationToken cancellationToken)

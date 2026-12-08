@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BudgetAgent.Api/BudgetAgent.Api.csproj" />
+    <Project Path="src/BudgetAgent.Application/BudgetAgent.Application.csproj" />
+    <Project Path="src/BudgetAgent.Domain/BudgetAgent.Domain.csproj" />
+    <Project Path="src/BudgetAgent.Infrastructure/BudgetAgent.Infrastructure.csproj" />
+  </Folder>
+</Solution>
