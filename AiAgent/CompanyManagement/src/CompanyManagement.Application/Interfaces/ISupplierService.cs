@@ -10,5 +10,7 @@ public interface ISupplierService
 
     Task<IReadOnlyList<PlacementResponse>> GetPlacementsAsync(int? supplierId, CancellationToken cancellationToken);
 
+    Task<PlacementResponse> GetPlacementByIdAsync(int placementId, CancellationToken cancellationToken);
+
     Task EnsurePlacementExistsAsync(int placementId, CancellationToken cancellationToken);
 }

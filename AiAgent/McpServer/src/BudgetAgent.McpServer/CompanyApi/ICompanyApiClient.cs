@@ -6,7 +6,7 @@ public interface ICompanyApiClient
 {
     Task<BrandDto?> GetBrandAsync(int brandId, CancellationToken ct);
 
-    Task<IReadOnlyList<BrandDto>> GetActiveBrandsAsync(CancellationToken ct);
+    Task<IReadOnlyList<ActiveBrandDto>> GetActiveBrandsAsync(IReadOnlySet<int> brandIds, CancellationToken ct);
 
     Task<IReadOnlyList<PurchaseOrderDto>> GetPurchaseOrdersAsync(int brandId, CancellationToken ct);
 
@@ -16,15 +16,23 @@ public interface ICompanyApiClient
 
     Task<CampaignDto?> GetCampaignAsync(int campaignId, CancellationToken ct);
 
-    Task<IReadOnlyList<DeliveryDto>> GetDeliveriesAsync(int brandId, DateOnly from, DateOnly to, CancellationToken ct);
+    Task<IReadOnlyList<DeliveryDto>> GetDeliveriesAsync(int brandId, DeliveryQuery query, CancellationToken ct);
 
-    Task<IReadOnlyList<InvoiceDto>> GetInvoicesAsync(int brandId, DateOnly from, DateOnly to, CancellationToken ct);
+    Task<bool> HasDeliveriesAsync(int campaignId, int supplierId, CancellationToken ct);
+
+    Task<InvoicePageDto> GetInvoicesAsync(int brandId, InvoicesQuery query, CancellationToken ct);
+
+    Task<decimal> GetInvoicedTotalAsync(int brandId, int poId, DateOnly from, DateOnly to, CancellationToken ct);
 
     Task<IReadOnlyList<ExecutedOrderDto>> GetOrdersAsync(int brandId, CancellationToken ct);
 
     Task<IReadOnlyList<SupplierDto>> GetSuppliersAsync(CancellationToken ct);
 
-    Task<IReadOnlyList<PlacementDto>> GetPlacementsAsync(int? supplierId, CancellationToken ct);
+    Task<SupplierDto?> GetSupplierAsync(int supplierId, CancellationToken ct);
+
+    Task<IReadOnlyList<PlacementDto>> GetPlacementsAsync(int supplierId, CancellationToken ct);
+
+    Task<PlacementDto?> GetPlacementAsync(int placementId, CancellationToken ct);
 
     Task<IReadOnlySet<int>> GetUserBrandsAsync(string userId, CancellationToken ct);
 }

@@ -23,6 +23,12 @@ public class BrandsController(
         return Ok(await brands.GetAllAsync(active, cancellationToken));
     }
 
+    [HttpGet("active")]
+    public async Task<ActionResult<IReadOnlyList<ActiveBrandResponse>>> GetActiveBrands([FromQuery] int[] brandIds, CancellationToken cancellationToken)
+    {
+        return Ok(await brands.GetActiveAsync(brandIds, cancellationToken));
+    }
+
     [HttpGet("{brandId}")]
     public async Task<ActionResult<BrandResponse>> GetBrand(int brandId, CancellationToken cancellationToken)
     {
@@ -44,20 +50,18 @@ public class BrandsController(
     [HttpGet("{brandId}/deliveries")]
     public async Task<ActionResult<IReadOnlyList<DeliveryResponse>>> GetDeliveries(
         int brandId,
-        [FromQuery] DateOnly? from,
-        [FromQuery] DateOnly? to,
+        [FromQuery] DeliveriesRequest request,
         CancellationToken cancellationToken)
     {
-        return Ok(await deliveries.GetByBrandAsync(brandId, from, to, cancellationToken));
+        return Ok(await deliveries.GetByBrandAsync(brandId, request, cancellationToken));
     }
 
     [HttpGet("{brandId}/invoices")]
-    public async Task<ActionResult<IReadOnlyList<InvoiceResponse>>> GetInvoices(
+    public async Task<ActionResult<InvoicePageResponse>> GetInvoices(
         int brandId,
-        [FromQuery] DateOnly? from,
-        [FromQuery] DateOnly? to,
+        [FromQuery] InvoicesRequest request,
         CancellationToken cancellationToken)
     {
-        return Ok(await invoices.GetByBrandAsync(brandId, from, to, cancellationToken));
+        return Ok(await invoices.GetPageByBrandAsync(brandId, request, cancellationToken));
     }
 }

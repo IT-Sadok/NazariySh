@@ -13,10 +13,13 @@ public class InvoiceService(
     IUnitOfWork unitOfWork,
     ITimeProvider clock) : IInvoiceService
 {
-    public async Task<IReadOnlyList<InvoiceResponse>> GetByBrandAsync(int brandId, DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
+    private const int MaxPageSize = 100;
+
+    public async Task<InvoicePageResponse> GetPageByBrandAsync(int brandId, InvoicesRequest request, CancellationToken cancellationToken)
     {
-        var byBrand = await invoices.GetByBrandAsync(brandId, from, to, cancellationToken);
-        return byBrand.Select(InvoiceResponse.From).ToList();
+        request.PageSize = Math.Min(request.PageSize, MaxPageSize);
+
+        return await invoices.GetPageByBrandAsync(brandId, request, cancellationToken);
     }
 
     public async Task<InvoiceResponse> AddAsync(NewInvoiceRequest request, CancellationToken cancellationToken)

@@ -16,16 +16,11 @@ public class SnapshotService(
     IOptions<MetricsOptions> metricsOptions,
     ITimeProvider clock) : ISnapshotService
 {
-    public async Task<PurchaseOrderDto?> FindActivePoAsync(int brandId, CancellationToken ct)
+    public async Task<PurchaseOrderDto> GetActivePoAsync(int brandId, CancellationToken ct)
     {
         var pos = await companyApi.GetPurchaseOrdersAsync(brandId, ct);
         var today = clock.Today;
-        return pos.FirstOrDefault(p => p.StartDate <= today && p.EndDate >= today);
-    }
-
-    public async Task<PurchaseOrderDto> GetActivePoAsync(int brandId, CancellationToken ct)
-    {
-        return await FindActivePoAsync(brandId, ct)
+        return pos.FirstOrDefault(p => p.StartDate <= today && p.EndDate >= today)
             ?? throw ToolErrors.NotFound($"Brand '{brandId}' has no active PO.");
     }
 
@@ -37,8 +32,8 @@ public class SnapshotService(
         var po = await GetActivePoAsync(brandId, ct);
 
         var campaigns = (await companyApi.GetCampaignsAsync(brandId, ct)).Where(c => c.PoId == po.Id).ToList();
-        var deliveries = await companyApi.GetDeliveriesAsync(brandId, po.StartDate, po.EndDate, ct);
-        var invoices = await companyApi.GetInvoicesAsync(brandId, po.StartDate, po.EndDate, ct);
+        var deliveries = await companyApi.GetDeliveriesAsync(brandId, new DeliveryQuery(po.StartDate, po.EndDate), ct);
+        var invoiced = await companyApi.GetInvoicedTotalAsync(brandId, po.Id, po.StartDate, po.EndDate, ct);
         var suppliers = await companyApi.GetSuppliersAsync(ct);
         var orders = await companyApi.GetOrdersAsync(brandId, ct);
 
@@ -60,7 +55,7 @@ public class SnapshotService(
                 .Where(d => campaigns.Any(c => c.Id == d.CampaignId))
                 .Select(d => d.ToFact())
                 .ToList(),
-            Invoiced = invoices.Where(i => i.PoId == po.Id).Sum(i => i.Amount),
+            Invoiced = invoiced,
             LastSyncedAt = po.LastSyncedAt
         };
 

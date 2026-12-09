@@ -21,10 +21,10 @@ public class PerformanceService(ICompanyApiClient companyApi, ISnapshotService s
         var start = from ?? po.StartDate;
         var end = to ?? clock.Today;
 
-        var supplier = (await companyApi.GetSuppliersAsync(ct)).FirstOrDefault(s => s.Id == supplierId)
+        var supplier = await companyApi.GetSupplierAsync(supplierId, ct)
             ?? throw ToolErrors.NotFound($"Supplier '{supplierId}' was not found.");
-        var facts = (await companyApi.GetDeliveriesAsync(brandId, start, end, ct))
-            .Where(d => d.SupplierId == supplierId)
+
+        var facts = (await companyApi.GetDeliveriesAsync(brandId, new DeliveryQuery(start, end, SupplierId: supplierId), ct))
             .Select(d => d.ToFact())
             .ToList();
 
@@ -50,9 +50,7 @@ public class PerformanceService(ICompanyApiClient companyApi, ISnapshotService s
         var end = to ?? clock.Today;
 
         var placements = await companyApi.GetPlacementsAsync(supplierId, ct);
-        var deliveries = (await companyApi.GetDeliveriesAsync(brandId, start, end, ct))
-            .Where(d => d.SupplierId == supplierId)
-            .ToList();
+        var deliveries = await companyApi.GetDeliveriesAsync(brandId, new DeliveryQuery(start, end, SupplierId: supplierId), ct);
 
         var items = placements
             .Select(p => new PlacementPerformanceItem(
@@ -68,8 +66,7 @@ public class PerformanceService(ICompanyApiClient companyApi, ISnapshotService s
     {
         var yesterday = clock.Today.AddDays(-1);
         var end = yesterday < campaign.EndDate ? yesterday : campaign.EndDate;
-        var facts = (await companyApi.GetDeliveriesAsync(campaign.BrandId, campaign.StartDate, end, ct))
-            .Where(d => d.CampaignId == campaign.Id)
+        var facts = (await companyApi.GetDeliveriesAsync(campaign.BrandId, new DeliveryQuery(campaign.StartDate, end, CampaignId: campaign.Id), ct))
             .Select(d => d.ToFact())
             .ToList();
 

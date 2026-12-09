@@ -4,23 +4,15 @@ using BudgetAgent.McpServer.Models;
 
 namespace BudgetAgent.McpServer.Services;
 
-public class BrandService(ICompanyApiClient companyApi, ISnapshotService snapshots, ITimeProvider clock) : IBrandService
+public class BrandService(ICompanyApiClient companyApi, ITimeProvider clock) : IBrandService
 {
     public async Task<ActiveBrandsResult> GetActiveBrandsAsync(IReadOnlySet<int> accessibleBrandIds, CancellationToken ct)
     {
-        var brands = (await companyApi.GetActiveBrandsAsync(ct)).Where(b => accessibleBrandIds.Contains(b.Id));
+        var brands = await companyApi.GetActiveBrandsAsync(accessibleBrandIds, ct);
 
-        var items = new List<ActiveBrand>();
-        foreach (var brand in brands)
-        {
-            var po = await snapshots.FindActivePoAsync(brand.Id, ct);
-            if (po is null)
-            {
-                continue;
-            }
-
-            items.Add(new ActiveBrand(brand.Id, brand.Name, po.Id, po.StartDate, po.EndDate, po.Currency));
-        }
+        var items = brands
+            .Select(b => new ActiveBrand(b.BrandId, b.BrandName, b.PoId, b.PoStart, b.PoEnd, b.Currency))
+            .ToList();
 
         return new ActiveBrandsResult(items, items.Count, clock.UtcNow);
     }

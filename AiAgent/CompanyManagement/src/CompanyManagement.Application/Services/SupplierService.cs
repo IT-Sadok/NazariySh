@@ -27,6 +27,14 @@ public class SupplierService(ISupplierRepository suppliers, IPlacementRepository
         return all.Select(PlacementResponse.From).ToList();
     }
 
+    public async Task<PlacementResponse> GetPlacementByIdAsync(int placementId, CancellationToken cancellationToken)
+    {
+        var placement = await placements.FindAsync(placementId, cancellationToken)
+            ?? throw new NotFoundException($"Placement '{placementId}' was not found.");
+
+        return PlacementResponse.From(placement);
+    }
+
     public async Task EnsurePlacementExistsAsync(int placementId, CancellationToken cancellationToken)
     {
         if (!await placements.ExistsAsync(placementId, cancellationToken))

@@ -1,4 +1,5 @@
 using BudgetAgent.McpServer.CompanyApi;
+using BudgetAgent.McpServer.CompanyApi.Models;
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.Models;
 
@@ -6,8 +7,6 @@ namespace BudgetAgent.McpServer.Services;
 
 public class InvoiceService(ICompanyApiClient companyApi, ISnapshotService snapshots, ITimeProvider clock) : IInvoiceService
 {
-    private const int MaxPageSize = 100;
-
     public async Task<InvoicePageResult> GetInvoicesAsync(
         int brandId,
         DateOnly? from,
@@ -19,22 +18,21 @@ public class InvoiceService(ICompanyApiClient companyApi, ISnapshotService snaps
         var po = await snapshots.GetActivePoAsync(brandId, ct);
         var start = from ?? po.StartDate;
         var end = to ?? po.EndDate;
-        page = Math.Max(1, page);
-        pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
 
-        var invoices = await companyApi.GetInvoicesAsync(brandId, start, end, ct);
+        var query = new InvoicesQuery(start, end, Page: Math.Max(1, page), PageSize: Math.Max(1, pageSize));
+        var result = await companyApi.GetInvoicesAsync(brandId, query, ct);
 
         return new InvoicePageResult(
             brandId,
             po.Currency,
             start,
             end,
-            invoices.Sum(i => i.Amount),
-            invoices.Count,
-            page,
-            pageSize,
-            (int)Math.Ceiling(invoices.Count / (double)pageSize),
-            invoices.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            result.TotalAmount,
+            result.TotalCount,
+            result.PageNumber,
+            result.PageSize,
+            (int)Math.Ceiling(result.TotalCount / (double)result.PageSize),
+            result.Items,
             clock.UtcNow);
     }
 }

@@ -7,12 +7,21 @@ namespace CompanyManagement.Api.Controllers;
 
 [ApiController]
 [Route("campaigns")]
-public class CampaignsController(ICampaignService campaigns, ICampaignBudgetService campaignBudgets) : ControllerBase
+public class CampaignsController(
+    ICampaignService campaigns,
+    ICampaignBudgetService campaignBudgets,
+    IDeliveryService deliveries) : ControllerBase
 {
     [HttpGet("{campaignId}")]
     public async Task<ActionResult<CampaignResponse>> GetCampaign(int campaignId, CancellationToken cancellationToken)
     {
         return Ok(await campaigns.GetByIdAsync(campaignId, cancellationToken));
+    }
+
+    [HttpGet("{campaignId}/suppliers/{supplierId}/has-deliveries")]
+    public async Task<ActionResult<bool>> HasDeliveries(int campaignId, int supplierId, CancellationToken cancellationToken)
+    {
+        return Ok(await deliveries.ExistsForCampaignSupplierAsync(campaignId, supplierId, cancellationToken));
     }
 
     [HttpPost("{campaignId}/budget-increases")]

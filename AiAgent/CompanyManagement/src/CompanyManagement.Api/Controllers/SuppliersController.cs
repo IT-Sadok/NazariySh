@@ -24,4 +24,10 @@ public class SuppliersController(ISupplierService suppliers) : ControllerBase
     {
         return Ok(await suppliers.GetPlacementsAsync(supplierId, cancellationToken));
     }
+
+    [HttpGet("placements/{placementId}")]
+    public async Task<ActionResult<PlacementResponse>> GetPlacement(int placementId, CancellationToken cancellationToken)
+    {
+        return Ok(await suppliers.GetPlacementByIdAsync(placementId, cancellationToken));
+    }
 }

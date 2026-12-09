@@ -14,6 +14,16 @@ public class BrandService(IBrandRepository brands, ITimeProvider clock) : IBrand
         return all.Select(BrandResponse.From).ToList();
     }
 
+    public async Task<IReadOnlyList<ActiveBrandResponse>> GetActiveAsync(IReadOnlyCollection<int> brandIds, CancellationToken cancellationToken)
+    {
+        if (brandIds.Count == 0)
+        {
+            return [];
+        }
+
+        return await brands.GetActiveAsync(clock.Today, brandIds, cancellationToken);
+    }
+
     public async Task<BrandResponse> GetByIdAsync(int brandId, CancellationToken cancellationToken)
     {
         var brand = await brands.FindAsync(brandId, cancellationToken)

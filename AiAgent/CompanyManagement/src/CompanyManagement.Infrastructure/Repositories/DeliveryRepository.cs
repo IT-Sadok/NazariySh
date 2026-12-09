@@ -1,3 +1,4 @@
+using CompanyManagement.Application.DTOs.Deliveries;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;
@@ -7,18 +8,28 @@ namespace CompanyManagement.Infrastructure.Repositories;
 
 public class DeliveryRepository(CompanyDbContext db) : IDeliveryRepository
 {
-    public async Task<IReadOnlyList<DeliveryRecord>> GetByBrandAsync(int brandId, DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<DeliveryRecord>> GetByBrandAsync(int brandId, DeliveriesRequest filter, CancellationToken cancellationToken)
     {
         var deliveries = db.Deliveries.AsNoTracking().Where(d => d.BrandId == brandId);
 
-        if (from is not null)
+        if (filter.From is not null)
         {
-            deliveries = deliveries.Where(d => d.Date >= from);
+            deliveries = deliveries.Where(d => d.Date >= filter.From);
         }
 
-        if (to is not null)
+        if (filter.To is not null)
         {
-            deliveries = deliveries.Where(d => d.Date <= to);
+            deliveries = deliveries.Where(d => d.Date <= filter.To);
+        }
+
+        if (filter.SupplierId is not null)
+        {
+            deliveries = deliveries.Where(d => d.SupplierId == filter.SupplierId);
+        }
+
+        if (filter.CampaignId is not null)
+        {
+            deliveries = deliveries.Where(d => d.CampaignId == filter.CampaignId);
         }
 
         return await deliveries.OrderBy(d => d.Id).ToListAsync(cancellationToken);

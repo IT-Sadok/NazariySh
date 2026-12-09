@@ -64,8 +64,8 @@ public class ProposalService(ICompanyApiClient companyApi, ISnapshotService snap
 
         if (request.Type == ActionType.BuyPlacements)
         {
-            var placements = await companyApi.GetPlacementsAsync(null, ct);
-            if (request.PlacementId is null || placements.All(p => p.Id != request.PlacementId))
+            var placement = request.PlacementId is null ? null : await companyApi.GetPlacementAsync(request.PlacementId.Value, ct);
+            if (placement is null)
             {
                 throw ToolErrors.Invalid("placementId is required for BuyPlacements and must exist (see get_placement_performance).");
             }
@@ -73,17 +73,16 @@ public class ProposalService(ICompanyApiClient companyApi, ISnapshotService snap
 
         if (request.Type == ActionType.SwitchSupplier)
         {
-            var suppliers = (await companyApi.GetSuppliersAsync(ct)).Select(s => s.Id).ToHashSet();
             var fromSupplierId = request.FromSupplierId;
             var toSupplierId = request.ToSupplierId;
             if (fromSupplierId is null || toSupplierId is null || fromSupplierId == toSupplierId
-                || !suppliers.Contains(fromSupplierId.Value) || !suppliers.Contains(toSupplierId.Value))
+                || await companyApi.GetSupplierAsync(fromSupplierId.Value, ct) is null
+                || await companyApi.GetSupplierAsync(toSupplierId.Value, ct) is null)
             {
                 throw ToolErrors.Invalid("SwitchSupplier needs two different, existing supplier ids in fromSupplierId and toSupplierId.");
             }
 
-            var deliveries = await companyApi.GetDeliveriesAsync(request.BrandId, campaign.StartDate, campaign.EndDate, ct);
-            if (!deliveries.Any(d => d.CampaignId == campaign.Id && d.SupplierId == fromSupplierId))
+            if (!await companyApi.HasDeliveriesAsync(campaign.Id, fromSupplierId.Value, ct))
             {
                 throw ToolErrors.Invalid($"fromSupplierId {fromSupplierId} has no deliveries on campaign {campaign.Id}, so there is no budget to move away from it.");
             }

@@ -1,3 +1,4 @@
+using CompanyManagement.Application.DTOs.Brands;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;
@@ -17,6 +18,26 @@ public class BrandRepository(CompanyDbContext db) : IBrandRepository
         }
 
         return await brands.OrderBy(b => b.Id).ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<ActiveBrandResponse>> GetActiveAsync(
+        DateOnly today,
+        IReadOnlyCollection<int> brandIds,
+        CancellationToken cancellationToken)
+    {
+        var rows = await db.Brands.AsNoTracking()
+            .Where(b => brandIds.Contains(b.Id))
+            .Join(
+                db.PurchaseOrders.AsNoTracking().Where(p => p.StartDate <= today && p.EndDate >= today),
+                b => b.Id,
+                p => p.BrandId,
+                (b, p) => new { Brand = b, Po = p })
+            .OrderBy(x => x.Brand.Id)
+            .ThenBy(x => x.Po.Id)
+            .Select(x => new ActiveBrandResponse(x.Brand.Id, x.Brand.Name, x.Po.Id, x.Po.StartDate, x.Po.EndDate, x.Po.Currency))
+            .ToListAsync(cancellationToken);
+
+        return rows.DistinctBy(r => r.BrandId).ToList();
     }
 
     public async Task<IReadOnlyList<Brand>> GetByClientAsync(int clientId, CancellationToken cancellationToken)
