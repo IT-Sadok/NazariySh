@@ -4,7 +4,7 @@ namespace BudgetAgent.Application.Notifications;
 
 public interface INotificationStore
 {
-    Notification Add(string severity, int brandId, string title, string message, string? proposalId = null, string? runId = null);
+    Notification Add(NewNotification notification);
 
     IReadOnlyList<Notification> List(int? brandId = null);
 }

@@ -10,5 +10,5 @@ public interface IPurchaseOrderService
 
     Task<IReadOnlyList<PurchaseOrderResponse>> GetByClientAsync(int clientId, CancellationToken cancellationToken);
 
-    Task AddLineAsync(int poId, PoChangeRequest request, CancellationToken cancellationToken);
+    Task AddLineAsync(PoChangeRequest request, CancellationToken cancellationToken);
 }

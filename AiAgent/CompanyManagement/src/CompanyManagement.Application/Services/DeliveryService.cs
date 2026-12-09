@@ -4,16 +4,16 @@ using CompanyManagement.Application.Repositories;
 
 namespace CompanyManagement.Application.Services;
 
-public class DeliveryService(IDeliveryRepository deliveries) : IDeliveryService
+public class DeliveryService(IDeliveryRepository deliveryRepository) : IDeliveryService
 {
-    public async Task<IReadOnlyList<DeliveryResponse>> GetByBrandAsync(int brandId, DeliveriesRequest filter, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<DeliveryResponse>> GetAllAsync(DeliveriesQueryRequest request, CancellationToken cancellationToken)
     {
-        var byBrand = await deliveries.GetByBrandAsync(brandId, filter, cancellationToken);
-        return byBrand.Select(DeliveryResponse.From).ToList();
+        var deliveries = await deliveryRepository.GetAllAsync(request, cancellationToken);
+        return deliveries.Select(DeliveryResponse.From).ToList();
     }
 
     public async Task<bool> ExistsForCampaignSupplierAsync(int campaignId, int supplierId, CancellationToken cancellationToken)
     {
-        return await deliveries.ExistsForCampaignSupplierAsync(campaignId, supplierId, cancellationToken);
+        return await deliveryRepository.ExistsForCampaignSupplierAsync(campaignId, supplierId, cancellationToken);
     }
 }

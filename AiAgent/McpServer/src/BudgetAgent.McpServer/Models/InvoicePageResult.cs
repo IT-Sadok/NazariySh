@@ -12,5 +12,5 @@ public record InvoicePageResult(
     int Page,
     int PageSize,
     int TotalPages,
-    IReadOnlyList<InvoiceDto> Items,
+    IReadOnlyList<InvoiceModel> Items,
     DateTimeOffset AsOf);

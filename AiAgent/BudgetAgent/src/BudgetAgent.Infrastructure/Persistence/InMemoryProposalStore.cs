@@ -12,21 +12,25 @@ internal sealed class InMemoryProposalStore : IProposalStore
     private readonly Lock _sync = new();
     private readonly Dictionary<string, Proposal> _byId = [];
 
-    public Proposal AddOrGetActive(Proposal proposal, out bool created)
+    public bool TryAdd(Proposal proposal)
     {
         lock (_sync)
         {
-            var existing = _byId.Values.FirstOrDefault(p =>
-                p.Action.IdempotencyKey == proposal.Action.IdempotencyKey && ProposalLifecycle.IsActive(p.Status));
-            if (existing is not null)
+            if (FindActiveUnlocked(proposal.Action.IdempotencyKey) is not null)
             {
-                created = false;
-                return existing;
+                return false;
             }
 
             _byId[proposal.Id] = proposal;
-            created = true;
-            return proposal;
+            return true;
+        }
+    }
+
+    public Proposal? FindActive(string idempotencyKey)
+    {
+        lock (_sync)
+        {
+            return FindActiveUnlocked(idempotencyKey);
         }
     }
 
@@ -51,12 +55,17 @@ internal sealed class InMemoryProposalStore : IProposalStore
         }
     }
 
-    public void Transition(Proposal proposal, ProposalStatus to, string actor, string reason, DateTimeOffset at)
+    public void Transition(Proposal proposal, ProposalTransitionRequest request)
     {
         lock (_sync)
         {
-            proposal.TransitionTo(to, actor, reason, at);
+            proposal.TransitionTo(request);
         }
+    }
+
+    private Proposal? FindActiveUnlocked(string idempotencyKey)
+    {
+        return _byId.Values.FirstOrDefault(p => p.Action.IdempotencyKey == idempotencyKey && ProposalLifecycle.IsActive(p.Status));
     }
 
     public DecisionHistory GetHistory(int brandId, ActionType type)

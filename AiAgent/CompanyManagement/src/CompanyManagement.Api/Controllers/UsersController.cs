@@ -4,18 +4,18 @@ using Microsoft.AspNetCore.Mvc;
 namespace CompanyManagement.Api.Controllers;
 
 [ApiController]
-[Route("users")]
-public class UsersController(IUserAccessService access) : ControllerBase
+[Route("api/[controller]")]
+public class UsersController(IUserAccessService userAccessService) : ControllerBase
 {
     [HttpGet("{userId}/clients")]
-    public async Task<ActionResult<IReadOnlyList<int>>> GetClients(string userId, CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<int>>> GetClientsAsync(string userId, CancellationToken cancellationToken)
     {
-        return Ok(await access.GetClientIdsAsync(userId, cancellationToken));
+        return Ok(await userAccessService.GetClientIdsAsync(userId, cancellationToken));
     }
 
     [HttpGet("{userId}/brands")]
-    public async Task<ActionResult<IReadOnlyList<int>>> GetBrands(string userId, CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<int>>> GetBrandsAsync(string userId, CancellationToken cancellationToken)
     {
-        return Ok(await access.GetBrandIdsAsync(userId, cancellationToken));
+        return Ok(await userAccessService.GetBrandIdsAsync(userId, cancellationToken));
     }
 }

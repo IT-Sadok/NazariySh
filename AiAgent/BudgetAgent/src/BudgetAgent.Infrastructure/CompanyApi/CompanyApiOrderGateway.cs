@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using BudgetAgent.Application.DTOs.Execution;
 using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Application.Execution;
 using BudgetAgent.Infrastructure.Http;
@@ -10,38 +11,27 @@ namespace BudgetAgent.Infrastructure.CompanyApi;
 internal sealed class CompanyApiOrderGateway(IHttpClientFactory httpClientFactory) : ICompanyOrderGateway
 {
     public Task<PlacedOrder> IncreaseCampaignBudgetAsync(
-        int campaignId,
-        decimal amount,
-        string currency,
+        IncreaseBudgetRequest request,
         string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        return PostAsync($"campaigns/{campaignId}/budget-increases", new { amount, currency }, idempotencyKey, cancellationToken);
+        return PostAsync($"campaigns/{request.CampaignId}/budget-increases", new { request.Amount, request.Currency }, idempotencyKey, cancellationToken);
     }
 
     public Task<PlacedOrder> OrderPlacementAsync(
-        int brandId,
-        int campaignId,
-        int placementId,
-        decimal amount,
-        string currency,
+        PlacementOrderRequest request,
         string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        return PostAsync("placement-orders", new { brandId, campaignId, placementId, amount, currency }, idempotencyKey, cancellationToken);
+        return PostAsync("placement-orders", request, idempotencyKey, cancellationToken);
     }
 
     public Task<PlacedOrder> SwitchSupplierAsync(
-        int brandId,
-        int campaignId,
-        int fromSupplierId,
-        int toSupplierId,
-        decimal amount,
-        string currency,
+        SupplierSwitchRequest request,
         string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        return PostAsync("supplier-switches", new { brandId, campaignId, fromSupplierId, toSupplierId, amount, currency }, idempotencyKey, cancellationToken);
+        return PostAsync("suppliers/switch", request, idempotencyKey, cancellationToken);
     }
 
     private async Task<PlacedOrder> PostAsync(string path, object body, string idempotencyKey, CancellationToken cancellationToken)

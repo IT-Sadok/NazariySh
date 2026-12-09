@@ -8,7 +8,7 @@ public record PoBalanceResult(
     string Currency,
     DateOnly PoStart,
     DateOnly PoEnd,
-    IReadOnlyList<PoLineDto> Lines,
+    IReadOnlyList<PoLineModel> Lines,
     decimal Total,
     decimal Allocated,
     decimal AvailableToAllocate,

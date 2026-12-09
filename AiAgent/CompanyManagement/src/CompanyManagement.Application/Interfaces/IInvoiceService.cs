@@ -4,7 +4,7 @@ namespace CompanyManagement.Application.Interfaces;
 
 public interface IInvoiceService
 {
-    Task<InvoicePageResponse> GetPageByBrandAsync(int brandId, InvoicesRequest request, CancellationToken cancellationToken);
+    Task<InvoicePageResponse> GetAllPagedAsync(InvoicesQueryRequest request, CancellationToken cancellationToken);
 
     Task<InvoiceResponse> AddAsync(NewInvoiceRequest request, CancellationToken cancellationToken);
 }

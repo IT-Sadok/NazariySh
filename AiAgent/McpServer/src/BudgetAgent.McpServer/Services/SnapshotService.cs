@@ -17,7 +17,7 @@ public class SnapshotService(
     IOptions<MetricsOptions> metricsOptions,
     ITimeProvider clock) : ISnapshotService
 {
-    public async Task<PurchaseOrderDto> GetActivePoAsync(int brandId, CancellationToken ct)
+    public async Task<PurchaseOrderModel> GetActivePoAsync(int brandId, CancellationToken ct)
     {
         var pos = await companyApi.GetPurchaseOrdersAsync(brandId, ct);
         var today = clock.Today;
@@ -34,7 +34,7 @@ public class SnapshotService(
 
         var campaigns = (await companyApi.GetCampaignsAsync(brandId, ct)).Where(c => c.PoId == po.Id).ToList();
         var deliveries = await companyApi.GetDeliveriesAsync(brandId, new DeliveryQuery(po.StartDate, po.EndDate), ct);
-        var invoiced = await companyApi.GetInvoicedTotalAsync(brandId, po.Id, po.StartDate, po.EndDate, ct);
+        var invoiced = await companyApi.GetInvoicedTotalAsync(po, ct);
         var suppliers = await companyApi.GetSuppliersAsync(ct);
         var orders = await companyApi.GetOrdersAsync(brandId, ct);
 
@@ -64,7 +64,7 @@ public class SnapshotService(
     }
 
     // A placement order stays committed until that placement has delivered its amount after the order date. A supplier switch only moves budget, so it commits nothing.
-    private static decimal CommittedFor(IReadOnlyList<ExecutedOrderDto> orders, IReadOnlyList<DeliveryDto> deliveries, int campaignId)
+    private static decimal CommittedFor(IReadOnlyList<ExecutedOrderModel> orders, IReadOnlyList<DeliveryModel> deliveries, int campaignId)
     {
         return orders
             .Where(o => o.CampaignId == campaignId && o.Kind == "PlacementOrder" && o.PlacementId is not null)

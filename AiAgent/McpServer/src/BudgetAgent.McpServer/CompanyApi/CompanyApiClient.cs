@@ -8,12 +8,12 @@ namespace BudgetAgent.McpServer.CompanyApi;
 
 public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
 {
-    public Task<BrandDto?> GetBrandAsync(int brandId, CancellationToken ct)
+    public Task<BrandModel?> GetBrandAsync(int brandId, CancellationToken ct)
     {
-        return GetOrNullAsync<BrandDto>($"brands/{brandId}", ct);
+        return GetOrNullAsync<BrandModel>($"brands/{brandId}", ct);
     }
 
-    public async Task<IReadOnlyList<ActiveBrandDto>> GetActiveBrandsAsync(IReadOnlySet<int> brandIds, CancellationToken ct)
+    public async Task<IReadOnlyList<ActiveBrandModel>> GetActiveBrandsAsync(IReadOnlySet<int> brandIds, CancellationToken ct)
     {
         if (brandIds.Count == 0)
         {
@@ -25,40 +25,41 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
             ["brandIds"] = brandIds.Order().Select(id => id.ToString()).ToArray()
         };
 
-        return await GetListAsync<ActiveBrandDto>(QueryHelpers.AddQueryString("brands/active", query), ct);
+        return await GetListAsync<ActiveBrandModel>(QueryHelpers.AddQueryString("brands/active", query), ct);
     }
 
-    public async Task<IReadOnlyList<PurchaseOrderDto>> GetPurchaseOrdersAsync(int brandId, CancellationToken ct)
+    public async Task<IReadOnlyList<PurchaseOrderModel>> GetPurchaseOrdersAsync(int brandId, CancellationToken ct)
     {
-        return await GetListAsync<PurchaseOrderDto>($"brands/{brandId}/purchase-orders", ct);
+        return await GetListAsync<PurchaseOrderModel>($"brands/{brandId}/purchase-orders", ct);
     }
 
-    public Task<PurchaseOrderDto?> GetPurchaseOrderAsync(int poId, CancellationToken ct)
+    public Task<PurchaseOrderModel?> GetPurchaseOrderAsync(int poId, CancellationToken ct)
     {
-        return GetOrNullAsync<PurchaseOrderDto>($"purchase-orders/{poId}", ct);
+        return GetOrNullAsync<PurchaseOrderModel>($"purchase-orders/{poId}", ct);
     }
 
-    public async Task<IReadOnlyList<CampaignDto>> GetCampaignsAsync(int brandId, CancellationToken ct)
+    public async Task<IReadOnlyList<CampaignModel>> GetCampaignsAsync(int brandId, CancellationToken ct)
     {
-        return await GetListAsync<CampaignDto>($"brands/{brandId}/campaigns", ct);
+        return await GetListAsync<CampaignModel>($"brands/{brandId}/campaigns", ct);
     }
 
-    public Task<CampaignDto?> GetCampaignAsync(int campaignId, CancellationToken ct)
+    public Task<CampaignModel?> GetCampaignAsync(int campaignId, CancellationToken ct)
     {
-        return GetOrNullAsync<CampaignDto>($"campaigns/{campaignId}", ct);
+        return GetOrNullAsync<CampaignModel>($"campaigns/{campaignId}", ct);
     }
 
-    public async Task<IReadOnlyList<DeliveryDto>> GetDeliveriesAsync(int brandId, DeliveryQuery query, CancellationToken ct)
+    public async Task<IReadOnlyList<DeliveryModel>> GetDeliveriesAsync(int brandId, DeliveryQuery query, CancellationToken ct)
     {
         var parameters = new Dictionary<string, string?>
         {
+            ["brandId"] = brandId.ToString(),
             ["from"] = query.From.ToString("yyyy-MM-dd"),
             ["to"] = query.To.ToString("yyyy-MM-dd"),
             ["supplierId"] = query.SupplierId?.ToString(),
             ["campaignId"] = query.CampaignId?.ToString()
         };
 
-        return await GetListAsync<DeliveryDto>(QueryHelpers.AddQueryString($"brands/{brandId}/deliveries", parameters), ct);
+        return await GetListAsync<DeliveryModel>(QueryHelpers.AddQueryString("deliveries", parameters), ct);
     }
 
     public async Task<bool> HasDeliveriesAsync(int campaignId, int supplierId, CancellationToken ct)
@@ -66,10 +67,11 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
         return await httpClient.GetFromJsonAsync<bool>($"campaigns/{campaignId}/suppliers/{supplierId}/has-deliveries", ct);
     }
 
-    public async Task<InvoicePageDto> GetInvoicesAsync(int brandId, InvoicesQuery query, CancellationToken ct)
+    public async Task<InvoicePageModel> GetInvoicesAsync(int brandId, InvoicesQuery query, CancellationToken ct)
     {
         var parameters = new Dictionary<string, string?>
         {
+            ["brandId"] = brandId.ToString(),
             ["from"] = query.From.ToString("yyyy-MM-dd"),
             ["to"] = query.To.ToString("yyyy-MM-dd"),
             ["poId"] = query.PoId?.ToString(),
@@ -77,44 +79,44 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
             ["pageSize"] = query.PageSize.ToString()
         };
 
-        var path = QueryHelpers.AddQueryString($"brands/{brandId}/invoices", parameters);
-        return await httpClient.GetFromJsonAsync<InvoicePageDto>(path, ct)
+        var path = QueryHelpers.AddQueryString("invoices", parameters);
+        return await httpClient.GetFromJsonAsync<InvoicePageModel>(path, ct)
             ?? throw new InvalidOperationException("The Company API returned an empty invoice page.");
     }
 
-    public async Task<decimal> GetInvoicedTotalAsync(int brandId, int poId, DateOnly from, DateOnly to, CancellationToken ct)
+    public async Task<decimal> GetInvoicedTotalAsync(PurchaseOrderModel po, CancellationToken ct)
     {
-        var page = await GetInvoicesAsync(brandId, new InvoicesQuery(from, to, poId, PageSize: 1), ct);
+        var page = await GetInvoicesAsync(po.BrandId, new InvoicesQuery(po.StartDate, po.EndDate, po.Id, PageSize: 1), ct);
         return page.TotalAmount;
     }
 
-    public async Task<IReadOnlyList<ExecutedOrderDto>> GetOrdersAsync(int brandId, CancellationToken ct)
+    public async Task<IReadOnlyList<ExecutedOrderModel>> GetOrdersAsync(int brandId, CancellationToken ct)
     {
         var parameters = new Dictionary<string, string?> { ["brandId"] = brandId.ToString() };
 
-        return await GetListAsync<ExecutedOrderDto>(QueryHelpers.AddQueryString("orders", parameters), ct);
+        return await GetListAsync<ExecutedOrderModel>(QueryHelpers.AddQueryString("orders", parameters), ct);
     }
 
-    public async Task<IReadOnlyList<SupplierDto>> GetSuppliersAsync(CancellationToken ct)
+    public async Task<IReadOnlyList<SupplierModel>> GetSuppliersAsync(CancellationToken ct)
     {
-        return await GetListAsync<SupplierDto>("suppliers", ct);
+        return await GetListAsync<SupplierModel>("suppliers", ct);
     }
 
-    public Task<SupplierDto?> GetSupplierAsync(int supplierId, CancellationToken ct)
+    public Task<SupplierModel?> GetSupplierAsync(int supplierId, CancellationToken ct)
     {
-        return GetOrNullAsync<SupplierDto>($"suppliers/{supplierId}", ct);
+        return GetOrNullAsync<SupplierModel>($"suppliers/{supplierId}", ct);
     }
 
-    public async Task<IReadOnlyList<PlacementDto>> GetPlacementsAsync(int supplierId, CancellationToken ct)
+    public async Task<IReadOnlyList<PlacementModel>> GetPlacementsAsync(int supplierId, CancellationToken ct)
     {
         var parameters = new Dictionary<string, string?> { ["supplierId"] = supplierId.ToString() };
 
-        return await GetListAsync<PlacementDto>(QueryHelpers.AddQueryString("placements", parameters), ct);
+        return await GetListAsync<PlacementModel>(QueryHelpers.AddQueryString("placements", parameters), ct);
     }
 
-    public Task<PlacementDto?> GetPlacementAsync(int placementId, CancellationToken ct)
+    public Task<PlacementModel?> GetPlacementAsync(int placementId, CancellationToken ct)
     {
-        return GetOrNullAsync<PlacementDto>($"placements/{placementId}", ct);
+        return GetOrNullAsync<PlacementModel>($"placements/{placementId}", ct);
     }
 
     public async Task<IReadOnlySet<int>> GetUserBrandsAsync(string userId, CancellationToken ct)

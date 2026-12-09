@@ -1,6 +1,8 @@
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
 using BudgetAgent.Application.Common;
+using BudgetAgent.Application.DTOs.Execution;
+using BudgetAgent.Application.DTOs.Notifications;
 using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Application.Notifications;
 using BudgetAgent.Application.Policy;
@@ -81,17 +83,31 @@ public class ProposalExecutor(
 
         if (order.Replayed)
         {
-            store.Transition(proposal, ProposalStatus.Executed, actor, $"Company API already had order {order.Id} for this idempotency key; nothing new was placed.", clock.UtcNow);
+            store.Transition(proposal, new ProposalTransitionRequest(
+                ProposalStatus.Executed,
+                actor,
+                $"Company API already had order {order.Id} for this idempotency key; nothing new was placed.",
+                clock.UtcNow));
             audit.Write(proposal.RunId, "ProposalExecutionReplayed", new { proposalId = proposal.Id, order, actor });
-            notifications.Add("Info", action.BrandId, "Action was already executed",
-                $"{action.Type} {action.Amount:N2} {action.Currency} had already been placed (order {order.Id}); nothing new was ordered.", proposal.Id, proposal.RunId);
+            notifications.Add(new NewNotification(
+                Severity: "Info",
+                BrandId: action.BrandId,
+                Title: "Action was already executed",
+                Message: $"{action.Type} {action.Amount:N2} {action.Currency} had already been placed (order {order.Id}); nothing new was ordered.",
+                ProposalId: proposal.Id,
+                RunId: proposal.RunId));
             return;
         }
 
-        store.Transition(proposal, ProposalStatus.Executed, actor, $"Company API order {order.Id}.", clock.UtcNow);
+        store.Transition(proposal, new ProposalTransitionRequest(ProposalStatus.Executed, actor, $"Company API order {order.Id}.", clock.UtcNow));
         audit.Write(proposal.RunId, "ProposalExecuted", new { proposalId = proposal.Id, order, actor });
-        notifications.Add("Info", action.BrandId, "Action executed",
-            $"{action.Type} {action.Amount:N2} {action.Currency} executed (order {order.Id}).", proposal.Id, proposal.RunId);
+        notifications.Add(new NewNotification(
+            Severity: "Info",
+            BrandId: action.BrandId,
+            Title: "Action executed",
+            Message: $"{action.Type} {action.Amount:N2} {action.Currency} executed (order {order.Id}).",
+            ProposalId: proposal.Id,
+            RunId: proposal.RunId));
     }
 
     private async Task<string?> PreflightAsync(Proposal proposal, CancellationToken cancellationToken)
@@ -120,11 +136,11 @@ public class ProposalExecutor(
         return action.Type switch
         {
             ActionType.TopUp => orderGateway.IncreaseCampaignBudgetAsync(
-                Required(action.CampaignId), action.Amount, action.Currency, action.IdempotencyKey, cancellationToken),
+                IncreaseBudgetRequest.From(action), action.IdempotencyKey, cancellationToken),
             ActionType.BuyPlacements => orderGateway.OrderPlacementAsync(
-                action.BrandId, Required(action.CampaignId), Required(action.PlacementId), action.Amount, action.Currency, action.IdempotencyKey, cancellationToken),
+                PlacementOrderRequest.From(action), action.IdempotencyKey, cancellationToken),
             ActionType.SwitchSupplier => orderGateway.SwitchSupplierAsync(
-                action.BrandId, Required(action.CampaignId), Required(action.FromSupplierId), Required(action.ToSupplierId), action.Amount, action.Currency, action.IdempotencyKey, cancellationToken),
+                SupplierSwitchRequest.From(action), action.IdempotencyKey, cancellationToken),
             _ => throw new ConflictException($"{action.Type} cannot be executed.")
         };
     }
@@ -132,9 +148,15 @@ public class ProposalExecutor(
     private void Fail(Proposal proposal, string actor, string reason)
     {
         proposal.FailureReason = reason;
-        store.Transition(proposal, ProposalStatus.Failed, actor, reason, clock.UtcNow);
+        store.Transition(proposal, new ProposalTransitionRequest(ProposalStatus.Failed, actor, reason, clock.UtcNow));
         audit.Write(proposal.RunId, "ProposalFailed", new { proposalId = proposal.Id, reason });
-        notifications.Add("Warning", proposal.Action.BrandId, "Action failed", reason, proposal.Id, proposal.RunId);
+        notifications.Add(new NewNotification(
+            Severity: "Warning",
+            BrandId: proposal.Action.BrandId,
+            Title: "Action failed",
+            Message: reason,
+            ProposalId: proposal.Id,
+            RunId: proposal.RunId));
     }
 
     private static string FailureReason(Exception exception)
@@ -146,10 +168,5 @@ public class ProposalExecutor(
             BadGatewayException => exception.Message,
             _ => $"Execution failed: {exception.Message}"
         };
-    }
-
-    private static int Required(int? value)
-    {
-        return value ?? throw new ConflictException("Proposal is missing a required target id.");
     }
 }

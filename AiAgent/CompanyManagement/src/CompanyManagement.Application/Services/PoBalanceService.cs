@@ -7,13 +7,13 @@ using CompanyManagement.Domain.Entities;
 namespace CompanyManagement.Application.Services;
 
 public class PoBalanceService(
-    IPurchaseOrderRepository purchaseOrders,
-    ICampaignRepository campaigns,
-    IDeliveryRepository deliveries) : IPoBalanceService
+    IPurchaseOrderRepository purchaseOrderRepository,
+    ICampaignRepository campaignRepository,
+    IDeliveryRepository deliveryRepository) : IPoBalanceService
 {
     public async Task<PoBalance> GetAsync(int poId, CancellationToken cancellationToken)
     {
-        var po = await purchaseOrders.FindAsync(poId, cancellationToken)
+        var po = await purchaseOrderRepository.FindAsync(poId, cancellationToken)
             ?? throw new NotFoundException($"PO '{poId}' was not found.");
 
         return await GetAsync(po, cancellationToken);
@@ -21,8 +21,8 @@ public class PoBalanceService(
 
     public async Task<PoBalance> GetAsync(PurchaseOrder po, CancellationToken cancellationToken)
     {
-        var allocated = await campaigns.SumBudgetsByPoAsync(po.Id, cancellationToken);
-        var delivered = await deliveries.SumCostByBrandAsync(po.BrandId, po.StartDate, po.EndDate, cancellationToken);
+        var allocated = await campaignRepository.SumBudgetsByPoAsync(po.Id, cancellationToken);
+        var delivered = await deliveryRepository.SumCostByBrandAsync(po.BrandId, po.StartDate, po.EndDate, cancellationToken);
 
         return new PoBalance(po.Total, allocated, delivered);
     }

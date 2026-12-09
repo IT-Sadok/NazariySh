@@ -8,9 +8,9 @@ namespace CompanyManagement.Infrastructure.Repositories;
 
 public class InvoiceRepository(CompanyDbContext db) : IInvoiceRepository
 {
-    public async Task<InvoicePageResponse> GetPageByBrandAsync(int brandId, InvoicesRequest request, CancellationToken cancellationToken)
+    public async Task<InvoicePageResponse> GetAllPagedAsync(InvoicesQueryRequest request, CancellationToken cancellationToken)
     {
-        var invoices = db.Invoices.AsNoTracking().Where(i => i.BrandId == brandId);
+        var invoices = db.Invoices.AsNoTracking().Where(i => i.BrandId == request.BrandId);
 
         if (request.From is not null)
         {

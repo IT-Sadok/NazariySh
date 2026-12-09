@@ -34,14 +34,14 @@ public class Proposal(
     public string? FailureReason { get; set; }
     public string? ReviewerReason { get; set; }
 
-    public void TransitionTo(ProposalStatus to, string actor, string reason, DateTimeOffset at)
+    public void TransitionTo(ProposalTransitionRequest request)
     {
-        if (!ProposalLifecycle.CanTransition(Status, to))
+        if (!ProposalLifecycle.CanTransition(Status, request.To))
         {
-            throw new ConflictException($"Proposal '{Id}' cannot move from {Status} to {to}.");
+            throw new ConflictException($"Proposal '{Id}' cannot move from {Status} to {request.To}.");
         }
 
-        History.Add(new ProposalTransition(Status, to, at, actor, reason, Evaluation.PolicyVersion));
-        Status = to;
+        History.Add(new ProposalTransition(Status, request.To, request.At, request.Actor, request.Reason, Evaluation.PolicyVersion));
+        Status = request.To;
     }
 }

@@ -8,14 +8,14 @@ using CompanyManagement.Domain.Entities;
 namespace CompanyManagement.Application.Services;
 
 public class PurchaseOrderService(
-    IPurchaseOrderRepository purchaseOrders,
-    IPoBalanceService balances,
+    IPurchaseOrderRepository purchaseOrderRepository,
+    IPoBalanceService poBalanceService,
     IUnitOfWork unitOfWork,
     ITimeProvider clock) : IPurchaseOrderService
 {
     public async Task<PurchaseOrderResponse> GetByIdAsync(int poId, CancellationToken cancellationToken)
     {
-        var po = await purchaseOrders.FindAsync(poId, cancellationToken)
+        var po = await purchaseOrderRepository.FindAsync(poId, cancellationToken)
             ?? throw new NotFoundException($"PO '{poId}' was not found.");
 
         return await ToResponseAsync(po, cancellationToken);
@@ -23,25 +23,25 @@ public class PurchaseOrderService(
 
     public async Task<IReadOnlyList<PurchaseOrderResponse>> GetByBrandAsync(int brandId, CancellationToken cancellationToken)
     {
-        var byBrand = await purchaseOrders.GetByBrandAsync(brandId, cancellationToken);
+        var byBrand = await purchaseOrderRepository.GetByBrandAsync(brandId, cancellationToken);
         return await ToResponsesAsync(byBrand, cancellationToken);
     }
 
     public async Task<IReadOnlyList<PurchaseOrderResponse>> GetByClientAsync(int clientId, CancellationToken cancellationToken)
     {
-        var byClient = await purchaseOrders.GetByClientAsync(clientId, cancellationToken);
+        var byClient = await purchaseOrderRepository.GetByClientAsync(clientId, cancellationToken);
         return await ToResponsesAsync(byClient, cancellationToken);
     }
 
-    public async Task AddLineAsync(int poId, PoChangeRequest request, CancellationToken cancellationToken)
+    public async Task AddLineAsync(PoChangeRequest request, CancellationToken cancellationToken)
     {
         if (request.AddAmount <= 0)
         {
             throw new ValidationException("AddAmount must be positive.");
         }
 
-        var po = await purchaseOrders.FindForUpdateAsync(poId, cancellationToken)
-            ?? throw new NotFoundException($"PO '{poId}' was not found.");
+        var po = await purchaseOrderRepository.FindForUpdateAsync(request.PoId, cancellationToken)
+            ?? throw new NotFoundException($"PO '{request.PoId}' was not found.");
 
         po.Lines.Add(new PoLine
         {
@@ -70,7 +70,7 @@ public class PurchaseOrderService(
 
     private async Task<PurchaseOrderResponse> ToResponseAsync(PurchaseOrder po, CancellationToken cancellationToken)
     {
-        var balance = await balances.GetAsync(po, cancellationToken);
+        var balance = await poBalanceService.GetAsync(po, cancellationToken);
         return PurchaseOrderResponse.From(po, balance);
     }
 }

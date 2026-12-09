@@ -1,22 +1,17 @@
-using BudgetAgent.Domain.Enums;
-using BudgetAgent.Domain.Models;
+using BudgetAgent.Domain.Options;
 
 namespace BudgetAgent.Domain.Policy;
 
 public static class ConfidenceCalculator
 {
-    public static ConfidenceResult Compute(
-        ProposedAction action,
-        BudgetSnapshot snapshot,
-        ActionType baseline,
-        DecisionHistory history,
-        TimeSpan maxDataAge,
-        ConfidenceWeights weights,
-        DateTimeOffset now)
+    public static ConfidenceResult Compute(ConfidenceInput input, PolicyOptions options, DateTimeOffset now)
     {
-        ArgumentNullException.ThrowIfNull(action);
-        ArgumentNullException.ThrowIfNull(snapshot);
-        ArgumentNullException.ThrowIfNull(weights);
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var (action, snapshot, baseline, history) = input;
+        var weights = options.ConfidenceWeights;
+        var maxDataAge = TimeSpan.FromMinutes(options.MaxDataAgeInMinutes);
 
         var freshness = Freshness(now - snapshot.LastSyncedAt, maxDataAge);
         var stability = Clamp(1 - (double)snapshot.ForecastCv);

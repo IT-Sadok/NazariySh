@@ -8,19 +8,19 @@ using CompanyManagement.Domain.Entities;
 namespace CompanyManagement.Application.Services;
 
 public class InvoiceService(
-    IInvoiceRepository invoices,
-    IPurchaseOrderRepository purchaseOrders,
-    ISupplierRepository suppliers,
+    IInvoiceRepository invoiceRepository,
+    IPurchaseOrderRepository purchaseOrderRepository,
+    ISupplierRepository supplierRepository,
     IUnitOfWork unitOfWork,
     ITimeProvider clock) : IInvoiceService
 {
     private const int MaxPageSize = 100;
 
-    public async Task<InvoicePageResponse> GetPageByBrandAsync(int brandId, InvoicesRequest request, CancellationToken cancellationToken)
+    public async Task<InvoicePageResponse> GetAllPagedAsync(InvoicesQueryRequest request, CancellationToken cancellationToken)
     {
         request.PageSize = Math.Min(request.PageSize, MaxPageSize);
 
-        return await invoices.GetPageByBrandAsync(brandId, request, cancellationToken);
+        return await invoiceRepository.GetAllPagedAsync(request, cancellationToken);
     }
 
     public async Task<InvoiceResponse> AddAsync(NewInvoiceRequest request, CancellationToken cancellationToken)
@@ -31,10 +31,10 @@ public class InvoiceService(
         }
 
         var today = clock.Today;
-        var po = await purchaseOrders.FindActiveForUpdateAsync(request.BrandId, today, cancellationToken)
+        var po = await purchaseOrderRepository.FindActiveForUpdateAsync(request.BrandId, today, cancellationToken)
             ?? throw new NotFoundException($"Brand '{request.BrandId}' has no active PO.");
 
-        if (!await suppliers.ExistsAsync(request.SupplierId, cancellationToken))
+        if (!await supplierRepository.ExistsAsync(request.SupplierId, cancellationToken))
         {
             throw new NotFoundException($"Supplier '{request.SupplierId}' was not found.");
         }
@@ -48,7 +48,7 @@ public class InvoiceService(
             Amount = request.Amount,
             Currency = po.Currency
         };
-        invoices.Add(invoice);
+        invoiceRepository.Add(invoice);
         po.LastSyncedAt = clock.UtcNow;
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

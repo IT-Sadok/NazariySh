@@ -1,6 +1,6 @@
 namespace BudgetAgent.McpServer.Interfaces;
 
-public interface ICallerContext
+public interface IUserContext
 {
     string UserId { get; }
 

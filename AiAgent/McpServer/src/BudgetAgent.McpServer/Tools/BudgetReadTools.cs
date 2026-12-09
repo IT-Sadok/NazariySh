@@ -12,20 +12,20 @@ namespace BudgetAgent.McpServer.Tools;
 [McpServerToolType]
 public class BudgetReadTools(
     ICompanyApiClient companyApi,
-    ICallerContext caller,
-    ISnapshotService snapshots,
+    IUserContext userContext,
+    ISnapshotService snapshotService,
     ITimeProvider clock,
-    IBrandService brands,
-    IInvoiceService invoices,
-    IPerformanceService performance)
+    IBrandService brandService,
+    IInvoiceService invoiceService,
+    IPerformanceService performanceService)
 {
     [McpServerTool(Name = "list_active_brands", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Lists the brands the caller can access that have an active purchase order (PO), with brand id, name, PO id and PO period. " +
                  "Call this first when the user names a brand, to find its brand_id.")]
     public async Task<ActiveBrandsResult> ListActiveBrands(CancellationToken ct)
     {
-        var accessible = await caller.GetAccessibleBrandsAsync(ct);
-        return await brands.GetActiveBrandsAsync(accessible, ct);
+        var accessible = await userContext.GetAccessibleBrandsAsync(ct);
+        return await brandService.GetActiveBrandsAsync(accessible, ct);
     }
 
     [McpServerTool(Name = "get_budget_snapshot", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
@@ -38,8 +38,8 @@ public class BudgetReadTools(
         [Description("Brand id, a number, for example 2. Get it from list_active_brands.")] int brandId,
         CancellationToken ct)
     {
-        await caller.EnsureBrandAccessAsync(brandId, ct);
-        return await snapshots.GetSnapshotAsync(brandId, ct);
+        await userContext.EnsureBrandAccessAsync(brandId, ct);
+        return await snapshotService.GetSnapshotAsync(brandId, ct);
     }
 
     [McpServerTool(Name = "get_po_balance", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
@@ -51,7 +51,7 @@ public class BudgetReadTools(
         var po = await companyApi.GetPurchaseOrderAsync(poId, ct)
             ?? throw ToolErrors.NotFound($"PO '{poId}' was not found.");
 
-        await caller.EnsureBrandAccessAsync(po.BrandId, ct);
+        await userContext.EnsureBrandAccessAsync(po.BrandId, ct);
 
         return new PoBalanceResult(
             po.Id,
@@ -79,8 +79,8 @@ public class BudgetReadTools(
         [Description("Items per page, 1-100.")] int pageSize = 50,
         CancellationToken ct = default)
     {
-        await caller.EnsureBrandAccessAsync(brandId, ct);
-        return await invoices.GetInvoicesAsync(brandId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to)), page, pageSize, ct);
+        await userContext.EnsureBrandAccessAsync(brandId, ct);
+        return await invoiceService.GetInvoicesAsync(new InvoicePageRequest(brandId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to)), page, pageSize), ct);
     }
 
     [McpServerTool(Name = "get_supplier_performance", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
@@ -93,8 +93,8 @@ public class BudgetReadTools(
         [Description("Optional end date, yyyy-MM-dd. Defaults to today.")] string? to = null,
         CancellationToken ct = default)
     {
-        await caller.EnsureBrandAccessAsync(brandId, ct);
-        return await performance.GetSupplierPerformanceAsync(brandId, supplierId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to)), ct);
+        await userContext.EnsureBrandAccessAsync(brandId, ct);
+        return await performanceService.GetSupplierPerformanceAsync(new PerformanceRequest(brandId, supplierId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to))), ct);
     }
 
     [McpServerTool(Name = "get_placement_performance", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
@@ -107,8 +107,8 @@ public class BudgetReadTools(
         [Description("Optional end date, yyyy-MM-dd. Defaults to today.")] string? to = null,
         CancellationToken ct = default)
     {
-        await caller.EnsureBrandAccessAsync(brandId, ct);
-        return await performance.GetPlacementPerformanceAsync(brandId, supplierId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to)), ct);
+        await userContext.EnsureBrandAccessAsync(brandId, ct);
+        return await performanceService.GetPlacementPerformanceAsync(new PerformanceRequest(brandId, supplierId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to))), ct);
     }
 
     [McpServerTool(Name = "get_campaign_effectiveness", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
@@ -120,8 +120,8 @@ public class BudgetReadTools(
         var campaign = await companyApi.GetCampaignAsync(campaignId, ct)
             ?? throw ToolErrors.NotFound($"Campaign '{campaignId}' was not found.");
 
-        await caller.EnsureBrandAccessAsync(campaign.BrandId, ct);
-        return await performance.GetCampaignEffectivenessAsync(campaign, ct);
+        await userContext.EnsureBrandAccessAsync(campaign.BrandId, ct);
+        return await performanceService.GetCampaignEffectivenessAsync(campaign, ct);
     }
 
     private static DateOnly? ParseDate(string? value, string name)

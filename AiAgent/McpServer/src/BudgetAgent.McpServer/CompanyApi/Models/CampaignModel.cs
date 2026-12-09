@@ -1,6 +1,6 @@
 namespace BudgetAgent.McpServer.CompanyApi.Models;
 
-public record CampaignDto(
+public record CampaignModel(
     int Id,
     int BrandId,
     int PoId,

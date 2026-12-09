@@ -1,3 +1,4 @@
+using Anthropic;
 using BudgetAgent.Application.Agent;
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
@@ -29,11 +30,8 @@ public static class DependencyInjection
         services.Configure<ServicesOptions>(configuration.GetSection(ServicesOptions.SectionName));
         services.Configure<AuditOptions>(configuration.GetSection(AuditOptions.SectionName));
 
-        services.AddSingleton<IChatClientFactory, AnthropicChatClientFactory>();
-        services.AddKeyedSingleton<IChatClient>(LlmKeys.Model, (sp, _) => sp.GetRequiredService<IChatClientFactory>().Create());
-
         services
-            .AddChatClient(sp => sp.GetRequiredKeyedService<IChatClient>(LlmKeys.Model))
+            .AddChatClient(CreateAnthropicClient)
             .Use((inner, sp) => new FunctionInvokingChatClient(inner, sp.GetService<ILoggerFactory>(), sp)
             {
                 MaximumIterationsPerRequest = sp.GetRequiredService<IOptions<AgentOptions>>().Value.MaxIterations
@@ -49,7 +47,7 @@ public static class DependencyInjection
         services.AddHttpClient(HttpClientNames.CompanyApi, (sp, client) =>
         {
             var baseUrl = sp.GetRequiredService<IOptions<ServicesOptions>>().Value.CompanyApi;
-            client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
+            client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/api/");
         });
         services.AddSingleton<ICompanyOrderGateway, CompanyApiOrderGateway>();
 
@@ -59,5 +57,13 @@ public static class DependencyInjection
         services.AddSingleton<IProposalStore, InMemoryProposalStore>();
 
         return services;
+    }
+
+    private static IChatClient CreateAnthropicClient(IServiceProvider serviceProvider)
+    {
+        var settings = serviceProvider.GetRequiredService<IOptions<AnthropicOptions>>().Value;
+
+        var client = string.IsNullOrWhiteSpace(settings.ApiKey) ? new AnthropicClient() : new AnthropicClient { ApiKey = settings.ApiKey };
+        return client.AsIChatClient(settings.Model, settings.MaxOutputTokens);
     }
 }

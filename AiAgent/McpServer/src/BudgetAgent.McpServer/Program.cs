@@ -16,10 +16,10 @@ builder.Services.AddHttpClient<ICompanyApiClient, CompanyApiClient>(client =>
     var baseUrl = builder.Configuration["Services:CompanyApi"]
         ?? throw new InvalidOperationException("Services:CompanyApi is not configured.");
 
-    client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
+    client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/api/");
 });
 
-builder.Services.AddScoped<ICallerContext, CallerContext>();
+builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddScoped<ISnapshotService, SnapshotService>();
 builder.Services.AddScoped<IBrandService, BrandService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();

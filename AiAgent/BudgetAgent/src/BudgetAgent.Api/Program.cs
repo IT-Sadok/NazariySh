@@ -1,9 +1,14 @@
 using System.Text.Json.Serialization;
 using BudgetAgent.Api.ExceptionHandling;
+using BudgetAgent.Api.Services;
+using BudgetAgent.Application.Common;
 using BudgetAgent.Application;
 using BudgetAgent.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IUserContext, UserContext>();
 
 builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);

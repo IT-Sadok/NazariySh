@@ -199,7 +199,9 @@ public class AgentRunner(
 
         try
         {
-            return await proposalService.SubmitAsync(draft, evidence, new RunContext(runId, request.UserId, request.Trigger), forceNotify, cancellationToken);
+            return await proposalService.SubmitAsync(
+                new SubmitProposalRequest(draft, evidence, new RunContext(runId, request.UserId, request.Trigger), forceNotify),
+                cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

@@ -5,7 +5,7 @@ namespace CompanyManagement.Application.Repositories;
 
 public interface IInvoiceRepository
 {
-    Task<InvoicePageResponse> GetPageByBrandAsync(int brandId, InvoicesRequest request, CancellationToken cancellationToken);
+    Task<InvoicePageResponse> GetAllPagedAsync(InvoicesQueryRequest request, CancellationToken cancellationToken);
 
     void Add(Invoice invoice);
 }

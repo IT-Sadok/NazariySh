@@ -4,7 +4,7 @@ namespace CompanyManagement.Application.Interfaces;
 
 public interface IDeliveryService
 {
-    Task<IReadOnlyList<DeliveryResponse>> GetByBrandAsync(int brandId, DeliveriesRequest filter, CancellationToken cancellationToken);
+    Task<IReadOnlyList<DeliveryResponse>> GetAllAsync(DeliveriesQueryRequest request, CancellationToken cancellationToken);
 
     Task<bool> ExistsForCampaignSupplierAsync(int campaignId, int supplierId, CancellationToken cancellationToken);
 }

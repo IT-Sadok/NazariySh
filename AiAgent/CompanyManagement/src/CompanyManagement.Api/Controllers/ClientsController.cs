@@ -8,43 +8,43 @@ using Microsoft.AspNetCore.Mvc;
 namespace CompanyManagement.Api.Controllers;
 
 [ApiController]
-[Route("clients")]
+[Route("api/[controller]")]
 public class ClientsController(
-    IClientService clients,
-    IBrandService brands,
-    IPurchaseOrderService purchaseOrders,
-    ICampaignService campaigns) : ControllerBase
+    IClientService clientService,
+    IBrandService brandService,
+    IPurchaseOrderService purchaseOrderService,
+    ICampaignService campaignService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ClientResponse>>> GetClients(CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<ClientResponse>>> GetClientsAsync(CancellationToken cancellationToken)
     {
-        return Ok(await clients.GetAllAsync(cancellationToken));
+        return Ok(await clientService.GetAllAsync(cancellationToken));
     }
 
     [HttpGet("{clientId}")]
-    public async Task<ActionResult<ClientResponse>> GetClient(int clientId, CancellationToken cancellationToken)
+    public async Task<ActionResult<ClientResponse>> GetClientAsync(int clientId, CancellationToken cancellationToken)
     {
-        return Ok(await clients.GetByIdAsync(clientId, cancellationToken));
+        return Ok(await clientService.GetByIdAsync(clientId, cancellationToken));
     }
 
     [HttpGet("{clientId}/brands")]
-    public async Task<ActionResult<IReadOnlyList<BrandResponse>>> GetBrands(int clientId, CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<BrandResponse>>> GetBrandsAsync(int clientId, CancellationToken cancellationToken)
     {
-        await clients.EnsureExistsAsync(clientId, cancellationToken);
-        return Ok(await brands.GetByClientAsync(clientId, cancellationToken));
+        await clientService.EnsureExistsAsync(clientId, cancellationToken);
+        return Ok(await brandService.GetByClientAsync(clientId, cancellationToken));
     }
 
     [HttpGet("{clientId}/purchase-orders")]
-    public async Task<ActionResult<IReadOnlyList<PurchaseOrderResponse>>> GetPurchaseOrders(int clientId, CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<PurchaseOrderResponse>>> GetPurchaseOrdersAsync(int clientId, CancellationToken cancellationToken)
     {
-        await clients.EnsureExistsAsync(clientId, cancellationToken);
-        return Ok(await purchaseOrders.GetByClientAsync(clientId, cancellationToken));
+        await clientService.EnsureExistsAsync(clientId, cancellationToken);
+        return Ok(await purchaseOrderService.GetByClientAsync(clientId, cancellationToken));
     }
 
     [HttpGet("{clientId}/campaigns")]
-    public async Task<ActionResult<IReadOnlyList<CampaignResponse>>> GetCampaigns(int clientId, CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<CampaignResponse>>> GetCampaignsAsync(int clientId, CancellationToken cancellationToken)
     {
-        await clients.EnsureExistsAsync(clientId, cancellationToken);
-        return Ok(await campaigns.GetByClientAsync(clientId, cancellationToken));
+        await clientService.EnsureExistsAsync(clientId, cancellationToken);
+        return Ok(await campaignService.GetByClientAsync(clientId, cancellationToken));
     }
 }

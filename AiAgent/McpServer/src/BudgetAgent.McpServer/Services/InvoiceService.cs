@@ -8,23 +8,17 @@ namespace BudgetAgent.McpServer.Services;
 
 public class InvoiceService(ICompanyApiClient companyApi, ISnapshotService snapshots, ITimeProvider clock) : IInvoiceService
 {
-    public async Task<InvoicePageResult> GetInvoicesAsync(
-        int brandId,
-        DateOnly? from,
-        DateOnly? to,
-        int page,
-        int pageSize,
-        CancellationToken ct)
+    public async Task<InvoicePageResult> GetInvoicesAsync(InvoicePageRequest request, CancellationToken ct)
     {
-        var po = await snapshots.GetActivePoAsync(brandId, ct);
-        var start = from ?? po.StartDate;
-        var end = to ?? po.EndDate;
+        var po = await snapshots.GetActivePoAsync(request.BrandId, ct);
+        var start = request.From ?? po.StartDate;
+        var end = request.To ?? po.EndDate;
 
-        var query = new InvoicesQuery(start, end, Page: Math.Max(1, page), PageSize: Math.Max(1, pageSize));
-        var result = await companyApi.GetInvoicesAsync(brandId, query, ct);
+        var query = new InvoicesQuery(start, end, Page: Math.Max(1, request.Page), PageSize: Math.Max(1, request.PageSize));
+        var result = await companyApi.GetInvoicesAsync(request.BrandId, query, ct);
 
         return new InvoicePageResult(
-            brandId,
+            request.BrandId,
             po.Currency,
             start,
             end,

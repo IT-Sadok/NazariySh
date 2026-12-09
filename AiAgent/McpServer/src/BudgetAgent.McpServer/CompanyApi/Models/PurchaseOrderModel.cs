@@ -1,12 +1,12 @@
 namespace BudgetAgent.McpServer.CompanyApi.Models;
 
-public record PurchaseOrderDto(
+public record PurchaseOrderModel(
     int Id,
     int BrandId,
     string Currency,
     DateOnly StartDate,
     DateOnly EndDate,
-    IReadOnlyList<PoLineDto> Lines,
+    IReadOnlyList<PoLineModel> Lines,
     decimal Total,
     decimal Allocated,
     DateTimeOffset LastSyncedAt);

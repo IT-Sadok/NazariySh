@@ -11,30 +11,29 @@ namespace BudgetAgent.Api.Controllers;
 
 [ApiController]
 [Route("api")]
-public class MonitoringController(IMonitoringService monitoring, IPolicyState policyState) : ControllerBase
+public class MonitoringController(IMonitoringService monitoringService, IPolicyState policyState) : ControllerBase
 {
     [RequireUser]
     [HttpGet("notifications")]
-    public async Task<ActionResult<IReadOnlyList<Notification>>> GetNotifications(
+    public async Task<ActionResult<IReadOnlyList<Notification>>> GetNotificationsAsync(
         [FromQuery] int? brandId,
-        [FromHeader(Name = RequestHeaders.UserId)] string userId,
         CancellationToken cancellationToken)
     {
-        return Ok(await monitoring.GetNotificationsAsync(userId, brandId, cancellationToken));
+        return Ok(await monitoringService.GetNotificationsAsync(brandId, cancellationToken));
     }
 
     [RequireUser]
     [HttpGet("audit/{runId}")]
-    public ActionResult<IReadOnlyList<AuditEvent>> GetRun(string runId, [FromHeader(Name = RequestHeaders.UserId)] string userId)
+    public ActionResult<IReadOnlyList<AuditEvent>> GetRun(string runId)
     {
-        return Ok(monitoring.GetRun(userId, runId));
+        return Ok(monitoringService.GetRun(runId));
     }
 
     [RequireUser]
     [HttpGet("audit")]
-    public ActionResult<IReadOnlyList<AuditEvent>> GetRecent([FromHeader(Name = RequestHeaders.UserId)] string userId, [FromQuery] int limit = 100)
+    public ActionResult<IReadOnlyList<AuditEvent>> GetRecent([FromQuery] int limit = 100)
     {
-        return Ok(monitoring.GetRecent(userId, Math.Clamp(limit, 1, 1000)));
+        return Ok(monitoringService.GetRecent(Math.Clamp(limit, 1, 1000)));
     }
 
     [HttpGet("admin/policy")]

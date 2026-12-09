@@ -1,6 +1,6 @@
 namespace BudgetAgent.McpServer.CompanyApi.Models;
 
-public record DeliveryDto(
+public record DeliveryModel(
     DateOnly Date,
     int BrandId,
     int CampaignId,

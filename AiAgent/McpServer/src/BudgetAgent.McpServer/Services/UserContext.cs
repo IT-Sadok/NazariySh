@@ -4,7 +4,7 @@ using BudgetAgent.McpServer.Tools;
 
 namespace BudgetAgent.McpServer.Services;
 
-public class CallerContext(IHttpContextAccessor httpContextAccessor, ICompanyApiClient companyApi) : ICallerContext
+public class UserContext(IHttpContextAccessor httpContextAccessor, ICompanyApiClient companyApi) : IUserContext
 {
     public const string UserHeader = "X-User-Id";
 

@@ -1,21 +1,16 @@
 using BudgetAgent.Domain.Enums;
-using BudgetAgent.Domain.Models;
 using BudgetAgent.Domain.Options;
 
 namespace BudgetAgent.Domain.Policy;
 
 public static class PolicyEngine
 {
-    public static PolicyEvaluation Evaluate(
-        ProposedAction action,
-        BudgetSnapshot snapshot,
-        double confidence,
-        PolicyOptions options,
-        DateTimeOffset now)
+    public static PolicyEvaluation Evaluate(PolicyInput input, PolicyOptions options, DateTimeOffset now)
     {
-        ArgumentNullException.ThrowIfNull(action);
-        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(options);
+
+        var (action, snapshot, confidence) = input;
 
         var typePolicy = options.For(action.Type);
         var limit = options.SpendLimitFor(action.BrandId);

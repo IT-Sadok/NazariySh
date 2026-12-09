@@ -7,7 +7,7 @@ using ModelContextProtocol.Server;
 namespace BudgetAgent.McpServer.Tools;
 
 [McpServerToolType]
-public class ProposalTools(ICallerContext caller, IProposalService proposals)
+public class ProposalTools(IUserContext userContext, IProposalService proposalService)
 {
     [McpServerTool(Name = "propose_action", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Records ONE recommended budget action as a draft for review. It does not execute anything. Call it at most once per conversation, " +
@@ -28,7 +28,7 @@ public class ProposalTools(ICallerContext caller, IProposalService proposals)
         [Description("Names of the tools whose results support this proposal, for example ['get_budget_snapshot'].")] string[]? evidence = null,
         CancellationToken ct = default)
     {
-        await caller.EnsureBrandAccessAsync(brandId, ct);
+        await userContext.EnsureBrandAccessAsync(brandId, ct);
 
         if (!Enum.TryParse<ActionType>(actionType, ignoreCase: true, out var type) || !Enum.IsDefined(type))
         {
@@ -47,7 +47,7 @@ public class ProposalTools(ICallerContext caller, IProposalService proposals)
             toSupplierId,
             evidence ?? []);
 
-        var proposal = await proposals.CreateDraftAsync(request, ct);
+        var proposal = await proposalService.CreateDraftAsync(request, ct);
 
         return new ProposeActionResult(
             "Proposed",

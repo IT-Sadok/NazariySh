@@ -16,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<IDeliveryService, DeliveryService>();
         services.AddScoped<IInvoiceService, InvoiceService>();
         services.AddScoped<ISupplierService, SupplierService>();
+        services.AddScoped<IPlacementService, PlacementService>();
         services.AddScoped<IUserAccessService, UserAccessService>();
 
         services.AddScoped<IOrderLedger, OrderLedger>();

@@ -10,11 +10,11 @@ internal sealed class InMemoryNotificationStore(ITimeProvider clock, ILogger<InM
 {
     private readonly ConcurrentQueue<Notification> _items = new();
 
-    public Notification Add(string severity, int brandId, string title, string message, string? proposalId = null, string? runId = null)
+    public Notification Add(NewNotification newNotification)
     {
-        var notification = new Notification($"ntf-{Guid.NewGuid():N}"[..16], clock.UtcNow, severity, brandId, title, message, proposalId, runId);
+        var notification = new Notification($"ntf-{Guid.NewGuid():N}"[..16], clock.UtcNow, newNotification.Severity, newNotification.BrandId, newNotification.Title, newNotification.Message, newNotification.ProposalId, newNotification.RunId);
         _items.Enqueue(notification);
-        logger.LogInformation("Notification [{Severity}] {BrandId}: {Title}", severity, brandId, title);
+        logger.LogInformation("Notification [{Severity}] {BrandId}: {Title}", newNotification.Severity, newNotification.BrandId, newNotification.Title);
         return notification;
     }
 

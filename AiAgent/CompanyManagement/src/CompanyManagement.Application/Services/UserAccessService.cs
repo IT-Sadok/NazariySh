@@ -3,7 +3,7 @@ using CompanyManagement.Application.Repositories;
 
 namespace CompanyManagement.Application.Services;
 
-public class UserAccessService(IUserClientRepository userClients, IClientRepository clients, IBrandRepository brands) : IUserAccessService
+public class UserAccessService(IUserClientRepository userClientRepository, IClientRepository clientRepository, IBrandRepository brandRepository) : IUserAccessService
 {
     public const string SystemUserId = "system-agent";
 
@@ -11,15 +11,15 @@ public class UserAccessService(IUserClientRepository userClients, IClientReposit
     {
         if (userId == SystemUserId)
         {
-            return await clients.GetAllIdsAsync(cancellationToken);
+            return await clientRepository.GetAllIdsAsync(cancellationToken);
         }
 
-        return await userClients.GetClientIdsAsync(userId, cancellationToken);
+        return await userClientRepository.GetClientIdsAsync(userId, cancellationToken);
     }
 
     public async Task<IReadOnlyList<int>> GetBrandIdsAsync(string userId, CancellationToken cancellationToken)
     {
         var clientIds = await GetClientIdsAsync(userId, cancellationToken);
-        return await brands.GetIdsByClientsAsync(clientIds.ToList(), cancellationToken);
+        return await brandRepository.GetIdsByClientsAsync(clientIds.ToList(), cancellationToken);
     }
 }

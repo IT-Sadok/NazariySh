@@ -8,7 +8,7 @@ using CompanyManagement.Domain.Entities;
 namespace CompanyManagement.Application.Services;
 
 public class OrderLedger(
-    IExecutedOrderRepository orders,
+    IExecutedOrderRepository executedOrderRepository,
     IUnitOfWork unitOfWork,
     IOrderExecutionLock executionLock,
     ITimeProvider clock) : IOrderLedger
@@ -23,7 +23,7 @@ public class OrderLedger(
         await executionLock.WaitAsync(cancellationToken);
         try
         {
-            var existing = await orders.FindByIdempotencyKeyAsync(idempotencyKey, cancellationToken);
+            var existing = await executedOrderRepository.FindByIdempotencyKeyAsync(idempotencyKey, cancellationToken);
             if (existing is not null)
             {
                 if (!request.Matches(existing))
@@ -50,7 +50,7 @@ public class OrderLedger(
                 IdempotencyKey = idempotencyKey,
                 CreatedAt = clock.UtcNow
             };
-            orders.Add(order);
+            executedOrderRepository.Add(order);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
             return new OrderResult(ExecutedOrderResponse.From(order), Created: true);
@@ -63,7 +63,7 @@ public class OrderLedger(
 
     public async Task<ExecutedOrderResponse> GetByIdAsync(int orderId, CancellationToken cancellationToken)
     {
-        var order = await orders.GetByIdAsync(orderId, cancellationToken)
+        var order = await executedOrderRepository.GetByIdAsync(orderId, cancellationToken)
             ?? throw new NotFoundException($"Order '{orderId}' was not found.");
 
         return ExecutedOrderResponse.From(order);
@@ -71,7 +71,7 @@ public class OrderLedger(
 
     public async Task<IReadOnlyList<ExecutedOrderResponse>> GetAllAsync(int? brandId, CancellationToken cancellationToken)
     {
-        var all = await orders.GetAllAsync(brandId, cancellationToken);
+        var all = await executedOrderRepository.GetAllAsync(brandId, cancellationToken);
         return all.Select(ExecutedOrderResponse.From).ToList();
     }
 }

@@ -5,7 +5,7 @@ namespace BudgetAgent.McpServer.Mappers;
 
 public static class DeliveryMapper
 {
-    public static DeliveryFact ToFact(this DeliveryDto delivery)
+    public static DeliveryFact ToFact(this DeliveryModel delivery)
     {
         return new DeliveryFact(
             delivery.Date,

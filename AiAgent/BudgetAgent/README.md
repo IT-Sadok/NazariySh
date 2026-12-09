@@ -95,7 +95,7 @@ action is not reversible (BuyPlacements) or not enabled for automatic execution:
 
 ## Good to know
 
-- **Reset before testing:** `POST https://localhost:7100/mock/reset` restores the seed data. Seed dates are relative to
+- **Reset before testing:** `POST https://localhost:7100/api/mock/reset` restores the seed data. Seed dates are relative to
   when it was seeded, so data older than 24 hours counts as stale. Restart BudgetAgent as well, because proposals,
   notifications and audit are kept in memory.
 - **Cost:** each chat is a real model run with several tool calls, billed to your Anthropic account.

@@ -8,28 +8,28 @@ namespace CompanyManagement.Infrastructure.Repositories;
 
 public class DeliveryRepository(CompanyDbContext db) : IDeliveryRepository
 {
-    public async Task<IReadOnlyList<DeliveryRecord>> GetByBrandAsync(int brandId, DeliveriesRequest filter, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<DeliveryRecord>> GetAllAsync(DeliveriesQueryRequest request, CancellationToken cancellationToken)
     {
-        var deliveries = db.Deliveries.AsNoTracking().Where(d => d.BrandId == brandId);
+        var deliveries = db.Deliveries.AsNoTracking().Where(d => d.BrandId == request.BrandId);
 
-        if (filter.From is not null)
+        if (request.From is not null)
         {
-            deliveries = deliveries.Where(d => d.Date >= filter.From);
+            deliveries = deliveries.Where(d => d.Date >= request.From);
         }
 
-        if (filter.To is not null)
+        if (request.To is not null)
         {
-            deliveries = deliveries.Where(d => d.Date <= filter.To);
+            deliveries = deliveries.Where(d => d.Date <= request.To);
         }
 
-        if (filter.SupplierId is not null)
+        if (request.SupplierId is not null)
         {
-            deliveries = deliveries.Where(d => d.SupplierId == filter.SupplierId);
+            deliveries = deliveries.Where(d => d.SupplierId == request.SupplierId);
         }
 
-        if (filter.CampaignId is not null)
+        if (request.CampaignId is not null)
         {
-            deliveries = deliveries.Where(d => d.CampaignId == filter.CampaignId);
+            deliveries = deliveries.Where(d => d.CampaignId == request.CampaignId);
         }
 
         return await deliveries.OrderBy(d => d.Id).ToListAsync(cancellationToken);

@@ -1,6 +1,6 @@
 namespace BudgetAgent.McpServer.CompanyApi.Models;
 
-public record ExecutedOrderDto(
+public record ExecutedOrderModel(
     int Id,
     string Kind,
     int BrandId,
