@@ -1,6 +1,6 @@
 using CompanyManagement.Domain.Exceptions;
 
-namespace CompanyManagement.Application.Services;
+namespace CompanyManagement.Application.Validation;
 
 public static class SpendValidator
 {

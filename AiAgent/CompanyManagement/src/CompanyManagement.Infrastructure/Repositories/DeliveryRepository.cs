@@ -33,7 +33,9 @@ public class DeliveryRepository(CompanyDbContext db) : IDeliveryRepository
 
     public async Task<IReadOnlyList<DeliveryRecord>> GetByCampaignAsync(int campaignId, CancellationToken cancellationToken)
     {
-        return await db.Deliveries.AsNoTracking().Where(d => d.CampaignId == campaignId).ToListAsync(cancellationToken);
+        return await db.Deliveries.AsNoTracking()
+            .Where(d => d.CampaignId == campaignId)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<bool> ExistsForCampaignSupplierAsync(int campaignId, int supplierId, CancellationToken cancellationToken)

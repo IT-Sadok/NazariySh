@@ -1,4 +1,4 @@
-namespace CompanyManagement.Application.Interfaces;
+namespace CompanyManagement.Application.Repositories;
 
 public interface IUnitOfWork
 {

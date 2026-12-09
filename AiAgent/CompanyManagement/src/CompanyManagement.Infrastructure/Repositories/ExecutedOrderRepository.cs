@@ -9,12 +9,14 @@ public class ExecutedOrderRepository(CompanyDbContext db) : IExecutedOrderReposi
 {
     public async Task<ExecutedOrder?> FindByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken)
     {
-        return await db.ExecutedOrders.AsNoTracking().FirstOrDefaultAsync(o => o.IdempotencyKey == idempotencyKey, cancellationToken);
+        return await db.ExecutedOrders.AsNoTracking()
+            .FirstOrDefaultAsync(o => o.IdempotencyKey == idempotencyKey, cancellationToken);
     }
 
     public async Task<ExecutedOrder?> GetByIdAsync(int orderId, CancellationToken cancellationToken)
     {
-        return await db.ExecutedOrders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+        return await db.ExecutedOrders.AsNoTracking()
+            .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
     }
 
     public async Task<IReadOnlyList<ExecutedOrder>> GetAllAsync(int? brandId, CancellationToken cancellationToken)

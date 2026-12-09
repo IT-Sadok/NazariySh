@@ -1,6 +1,7 @@
-using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Repositories;
+using CompanyManagement.Infrastructure.Data;
 
-namespace CompanyManagement.Infrastructure.Data;
+namespace CompanyManagement.Infrastructure.Repositories;
 
 public class UnitOfWork(CompanyDbContext dbContext) : IUnitOfWork
 {

@@ -1,6 +1,6 @@
 using CompanyManagement.Domain.Entities;
 
-namespace CompanyManagement.Application.Services;
+namespace CompanyManagement.Application.Utilities;
 
 public static class CommittedSpendCalculator
 {
