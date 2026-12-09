@@ -5,4 +5,7 @@
     <Project Path="src/CompanyManagement.Domain/CompanyManagement.Domain.csproj" />
     <Project Path="src/CompanyManagement.Infrastructure/CompanyManagement.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/shared/">
+    <Project Path="../CompanyManagement.Common/CompanyManagement.Common.csproj" />
+  </Folder>
 </Solution>

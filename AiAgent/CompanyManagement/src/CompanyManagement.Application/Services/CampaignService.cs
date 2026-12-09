@@ -2,7 +2,7 @@ using CompanyManagement.Application.DTOs.Campaigns;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Application.Utilities;
-using CompanyManagement.Domain.Exceptions;
+using CompanyManagement.Common.Exceptions;
 
 namespace CompanyManagement.Application.Services;
 

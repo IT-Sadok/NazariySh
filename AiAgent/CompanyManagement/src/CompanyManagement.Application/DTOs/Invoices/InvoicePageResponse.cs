@@ -1,4 +1,4 @@
-using CompanyManagement.Application.Pagination;
+using CompanyManagement.Common.Pagination;
 
 namespace CompanyManagement.Application.DTOs.Invoices;
 

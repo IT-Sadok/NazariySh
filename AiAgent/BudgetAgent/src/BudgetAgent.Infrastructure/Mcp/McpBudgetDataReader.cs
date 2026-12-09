@@ -3,6 +3,7 @@ using BudgetAgent.Application.Budget;
 using BudgetAgent.Application.Common;
 using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Domain.Models;
+using CompanyManagement.Common.Exceptions;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 
@@ -17,11 +18,11 @@ public class McpBudgetDataReader(IMcpClientFactory clientFactory) : IBudgetDataR
         try
         {
             return JsonSerializer.Deserialize<BudgetSnapshot>(text, JsonDefaults.Options)
-                ?? throw new BudgetDataUnavailableException($"Empty snapshot for brand '{brandId}'.");
+                ?? throw new ServiceUnavailableException($"Empty snapshot for brand '{brandId}'.");
         }
         catch (JsonException ex)
         {
-            throw new BudgetDataUnavailableException($"Unreadable snapshot for brand '{brandId}': {ex.Message}", ex);
+            throw new ServiceUnavailableException($"Unreadable snapshot for brand '{brandId}': {ex.Message}", ex);
         }
     }
 
@@ -39,7 +40,7 @@ public class McpBudgetDataReader(IMcpClientFactory clientFactory) : IBudgetDataR
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
         {
-            throw new BudgetDataUnavailableException($"Unreadable brand list: {ex.Message}", ex);
+            throw new ServiceUnavailableException($"Unreadable brand list: {ex.Message}", ex);
         }
     }
 
@@ -52,7 +53,7 @@ public class McpBudgetDataReader(IMcpClientFactory clientFactory) : IBudgetDataR
             var text = string.Join("\n", result.Content.OfType<TextContentBlock>().Select(c => c.Text));
             if (result.IsError == true)
             {
-                throw new BudgetDataUnavailableException($"{tool} failed: {text}");
+                throw new ServiceUnavailableException($"{tool} failed: {text}");
             }
 
             return text;
@@ -60,7 +61,7 @@ public class McpBudgetDataReader(IMcpClientFactory clientFactory) : IBudgetDataR
         catch (Exception ex) when (ex is McpException or HttpRequestException or IOException
             || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
         {
-            throw new BudgetDataUnavailableException($"{tool} could not be called: {ex.Message}", ex);
+            throw new ServiceUnavailableException($"{tool} could not be called: {ex.Message}", ex);
         }
     }
 }

@@ -1,4 +1,5 @@
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Common.Time;
 using CompanyManagement.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

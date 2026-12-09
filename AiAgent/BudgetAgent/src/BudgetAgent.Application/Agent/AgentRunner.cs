@@ -13,6 +13,7 @@ using BudgetAgent.Application.Proposals;
 using BudgetAgent.Domain.Enums;
 using BudgetAgent.Domain.Grounding;
 using BudgetAgent.Domain.Models;
+using CompanyManagement.Common.Time;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

@@ -6,9 +6,10 @@ using BudgetAgent.Application.Notifications;
 using BudgetAgent.Application.Policy;
 using BudgetAgent.Application.Proposals;
 using BudgetAgent.Domain.Enums;
-using BudgetAgent.Domain.Exceptions;
 using BudgetAgent.Domain.Models;
 using BudgetAgent.Domain.Proposals;
+using CompanyManagement.Common.Exceptions;
+using CompanyManagement.Common.Time;
 using Microsoft.Extensions.Logging;
 
 namespace BudgetAgent.Application.Execution;
@@ -37,7 +38,7 @@ public class ProposalExecutor(
 
         if (proposal.Status is not (ProposalStatus.Accepted or ProposalStatus.AutoApproved))
         {
-            throw new InvalidProposalStateException($"Proposal '{proposal.Id}' is {proposal.Status} and cannot be executed.");
+            throw new ConflictException($"Proposal '{proposal.Id}' is {proposal.Status} and cannot be executed.");
         }
 
         using var timeout = new CancellationTokenSource(ExecutionTimeout);
@@ -108,7 +109,7 @@ public class ProposalExecutor(
                 ? $"Amount {proposal.Action.Amount} now exceeds the available balance {available} {snapshot.Currency}."
                 : null;
         }
-        catch (BudgetDataUnavailableException ex)
+        catch (ServiceUnavailableException ex)
         {
             return $"Could not re-check the budget: {ex.Message}";
         }
@@ -124,7 +125,7 @@ public class ProposalExecutor(
                 action.BrandId, Required(action.CampaignId), Required(action.PlacementId), action.Amount, action.Currency, action.IdempotencyKey, cancellationToken),
             ActionType.SwitchSupplier => orderGateway.SwitchSupplierAsync(
                 action.BrandId, Required(action.CampaignId), Required(action.FromSupplierId), Required(action.ToSupplierId), action.Amount, action.Currency, action.IdempotencyKey, cancellationToken),
-            _ => throw new InvalidProposalStateException($"{action.Type} cannot be executed.")
+            _ => throw new ConflictException($"{action.Type} cannot be executed.")
         };
     }
 
@@ -142,13 +143,13 @@ public class ProposalExecutor(
         {
             OperationCanceledException =>
                 $"Execution did not finish within {ExecutionTimeout.TotalSeconds:0} seconds. The company API may still have placed the order, so check its orders before proposing again.",
-            OrderGatewayException => exception.Message,
+            BadGatewayException => exception.Message,
             _ => $"Execution failed: {exception.Message}"
         };
     }
 
     private static int Required(int? value)
     {
-        return value ?? throw new InvalidProposalStateException("Proposal is missing a required target id.");
+        return value ?? throw new ConflictException("Proposal is missing a required target id.");
     }
 }

@@ -2,8 +2,8 @@ using CompanyManagement.Application.DTOs.Orders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Application.Validation;
+using CompanyManagement.Common.Exceptions;
 using CompanyManagement.Domain.Entities;
-using CompanyManagement.Domain.Exceptions;
 
 namespace CompanyManagement.Application.Services;
 

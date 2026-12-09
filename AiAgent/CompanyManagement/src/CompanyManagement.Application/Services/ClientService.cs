@@ -1,7 +1,7 @@
 using CompanyManagement.Application.DTOs.Clients;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
-using CompanyManagement.Domain.Exceptions;
+using CompanyManagement.Common.Exceptions;
 
 namespace CompanyManagement.Application.Services;
 

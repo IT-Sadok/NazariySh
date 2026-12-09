@@ -1,7 +1,7 @@
 using BudgetAgent.Domain.Enums;
-using BudgetAgent.Domain.Exceptions;
 using BudgetAgent.Domain.Models;
 using BudgetAgent.Domain.Policy;
+using CompanyManagement.Common.Exceptions;
 
 namespace BudgetAgent.Domain.Proposals;
 
@@ -38,7 +38,7 @@ public class Proposal(
     {
         if (!ProposalLifecycle.CanTransition(Status, to))
         {
-            throw new InvalidProposalStateException($"Proposal '{Id}' cannot move from {Status} to {to}.");
+            throw new ConflictException($"Proposal '{Id}' cannot move from {Status} to {to}.");
         }
 
         History.Add(new ProposalTransition(Status, to, at, actor, reason, Evaluation.PolicyVersion));

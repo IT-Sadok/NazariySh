@@ -1,7 +1,6 @@
 using BudgetAgent.Application.Agent;
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
-using BudgetAgent.Application.Common;
 using BudgetAgent.Application.Execution;
 using BudgetAgent.Application.Notifications;
 using BudgetAgent.Application.Options;
@@ -13,7 +12,7 @@ using BudgetAgent.Infrastructure.Llm;
 using BudgetAgent.Infrastructure.Mcp;
 using BudgetAgent.Infrastructure.Options;
 using BudgetAgent.Infrastructure.Persistence;
-using BudgetAgent.Infrastructure.Time;
+using CompanyManagement.Common.Time;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,5 +1,6 @@
 using BudgetAgent.Api.DTOs;
 using BudgetAgent.Api.ExceptionHandling;
+using CompanyManagement.Common.Exceptions;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace BudgetAgent.Api.Filters;
@@ -11,7 +12,7 @@ public class RequireUserAttribute : Attribute, IResourceFilter
     {
         if (string.IsNullOrWhiteSpace(context.HttpContext.Request.Headers[RequestHeaders.UserId]))
         {
-            throw new MissingUserException();
+            throw new UnauthorizedException("The X-User-Id header is required.");
         }
     }
 

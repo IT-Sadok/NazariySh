@@ -5,4 +5,7 @@
     <Project Path="src/BudgetAgent.Domain/BudgetAgent.Domain.csproj" />
     <Project Path="src/BudgetAgent.Infrastructure/BudgetAgent.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/shared/">
+    <Project Path="../CompanyManagement.Common/CompanyManagement.Common.csproj" />
+  </Folder>
 </Solution>

@@ -1,6 +1,4 @@
-using BudgetAgent.McpServer.Interfaces;
-
-namespace BudgetAgent.McpServer.Utilities;
+namespace CompanyManagement.Common.Time;
 
 public class SystemTimeProvider : ITimeProvider
 {

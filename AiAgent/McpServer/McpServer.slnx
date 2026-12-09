@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/BudgetAgent.McpServer/BudgetAgent.McpServer.csproj" />
   </Folder>
+  <Folder Name="/shared/">
+    <Project Path="../CompanyManagement.Common/CompanyManagement.Common.csproj" />
+  </Folder>
 </Solution>

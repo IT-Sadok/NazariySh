@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Application.Execution;
 using BudgetAgent.Infrastructure.Http;
+using CompanyManagement.Common.Exceptions;
 
 namespace BudgetAgent.Infrastructure.CompanyApi;
 
@@ -54,17 +55,17 @@ internal sealed class CompanyApiOrderGateway(IHttpClientFactory httpClientFactor
             if (!response.IsSuccessStatusCode)
             {
                 var detail = await response.Content.ReadAsStringAsync(cancellationToken);
-                throw new OrderGatewayException($"Company API returned {(int)response.StatusCode}: {detail}");
+                throw new BadGatewayException($"Company API returned {(int)response.StatusCode}: {detail}");
             }
 
             var order = await response.Content.ReadFromJsonAsync<PlacedOrder>(cancellationToken)
-                ?? throw new OrderGatewayException("Company API returned an empty order.");
+                ?? throw new BadGatewayException("Company API returned an empty order.");
 
             return order with { Replayed = response.StatusCode == HttpStatusCode.OK };
         }
         catch (HttpRequestException ex)
         {
-            throw new OrderGatewayException(ex.Message, ex);
+            throw new BadGatewayException(ex.Message, ex);
         }
     }
 }

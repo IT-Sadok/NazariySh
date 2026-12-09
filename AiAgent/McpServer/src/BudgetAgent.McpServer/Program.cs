@@ -3,7 +3,7 @@ using BudgetAgent.McpServer.CompanyApi;
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.Services;
 using BudgetAgent.McpServer.Options;
-using BudgetAgent.McpServer.Utilities;
+using CompanyManagement.Common.Time;
 
 var builder = WebApplication.CreateBuilder(args);
 

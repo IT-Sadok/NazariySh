@@ -4,6 +4,7 @@ using BudgetAgent.McpServer.CompanyApi;
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.Models;
 using BudgetAgent.McpServer.Tools.Models;
+using CompanyManagement.Common.Time;
 using ModelContextProtocol.Server;
 
 namespace BudgetAgent.McpServer.Tools;

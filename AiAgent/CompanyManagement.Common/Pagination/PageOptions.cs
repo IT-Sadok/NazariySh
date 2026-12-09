@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace CompanyManagement.Application.Pagination;
+namespace CompanyManagement.Common.Pagination;
 
 public class PageOptions
 {

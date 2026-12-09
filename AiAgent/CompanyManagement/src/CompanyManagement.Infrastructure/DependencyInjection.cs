@@ -1,9 +1,9 @@
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
+using CompanyManagement.Common.Time;
 using CompanyManagement.Infrastructure.Data;
 using CompanyManagement.Infrastructure.Repositories;
 using CompanyManagement.Infrastructure.Seeding;
-using CompanyManagement.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

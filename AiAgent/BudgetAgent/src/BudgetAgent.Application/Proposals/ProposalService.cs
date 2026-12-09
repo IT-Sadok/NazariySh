@@ -7,10 +7,11 @@ using BudgetAgent.Application.Execution;
 using BudgetAgent.Application.Notifications;
 using BudgetAgent.Application.Policy;
 using BudgetAgent.Domain.Enums;
-using BudgetAgent.Domain.Exceptions;
 using BudgetAgent.Domain.Models;
 using BudgetAgent.Domain.Policy;
 using BudgetAgent.Domain.Proposals;
+using CompanyManagement.Common.Exceptions;
+using CompanyManagement.Common.Time;
 
 namespace BudgetAgent.Application.Proposals;
 
@@ -161,7 +162,7 @@ public class ProposalService(
         audit.Write(proposal.RunId, "ProposalExpired", new { proposalId = proposal.Id });
 
         return throwIfExpired
-            ? throw new InvalidProposalStateException($"Proposal '{proposal.Id}' expired at {proposal.Action.ExpiresAt:u}.")
+            ? throw new ConflictException($"Proposal '{proposal.Id}' expired at {proposal.Action.ExpiresAt:u}.")
             : true;
     }
 
@@ -170,7 +171,7 @@ public class ProposalService(
         var brands = await dataReader.ListActiveBrandIdsAsync(userId, cancellationToken);
         if (!brands.Contains(proposal.Action.BrandId))
         {
-            throw new ProposalAccessDeniedException($"User '{userId}' has no access to brand '{proposal.Action.BrandId}'.");
+            throw new ForbiddenException($"User '{userId}' has no access to brand '{proposal.Action.BrandId}'.");
         }
     }
 

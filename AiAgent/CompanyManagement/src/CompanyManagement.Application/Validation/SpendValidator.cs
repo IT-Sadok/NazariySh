@@ -1,4 +1,5 @@
-using CompanyManagement.Domain.Exceptions;
+using CompanyManagement.Common.Exceptions;
+
 
 namespace CompanyManagement.Application.Validation;
 

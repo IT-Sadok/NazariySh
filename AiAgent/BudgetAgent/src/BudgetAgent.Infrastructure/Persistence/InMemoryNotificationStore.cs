@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using BudgetAgent.Application.Common;
 using BudgetAgent.Application.DTOs.Notifications;
 using BudgetAgent.Application.Notifications;
+using CompanyManagement.Common.Time;
 using Microsoft.Extensions.Logging;
 
 namespace BudgetAgent.Infrastructure.Persistence;

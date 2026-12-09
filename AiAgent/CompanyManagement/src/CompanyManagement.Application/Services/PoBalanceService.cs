@@ -1,8 +1,8 @@
 using CompanyManagement.Application.DTOs.PurchaseOrders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
+using CompanyManagement.Common.Exceptions;
 using CompanyManagement.Domain.Entities;
-using CompanyManagement.Domain.Exceptions;
 
 namespace CompanyManagement.Application.Services;
 

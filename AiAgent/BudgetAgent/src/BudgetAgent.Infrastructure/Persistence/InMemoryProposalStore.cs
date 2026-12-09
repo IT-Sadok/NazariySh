@@ -3,6 +3,7 @@ using BudgetAgent.Application.Proposals;
 using BudgetAgent.Domain.Enums;
 using BudgetAgent.Domain.Policy;
 using BudgetAgent.Domain.Proposals;
+using CompanyManagement.Common.Exceptions;
 
 namespace BudgetAgent.Infrastructure.Persistence;
 
@@ -33,7 +34,9 @@ internal sealed class InMemoryProposalStore : IProposalStore
     {
         lock (_sync)
         {
-            return _byId.TryGetValue(id, out var proposal) ? proposal : throw new ProposalNotFoundException(id);
+            return _byId.TryGetValue(id, out var proposal)
+                ? proposal
+                : throw new NotFoundException($"Proposal '{id}' was not found.");
         }
     }
 

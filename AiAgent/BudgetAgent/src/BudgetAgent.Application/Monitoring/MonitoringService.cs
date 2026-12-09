@@ -4,6 +4,7 @@ using BudgetAgent.Application.DTOs.Audit;
 using BudgetAgent.Application.DTOs.Notifications;
 using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Application.Notifications;
+using CompanyManagement.Common.Exceptions;
 
 namespace BudgetAgent.Application.Monitoring;
 
@@ -25,7 +26,7 @@ public class MonitoringService(INotificationStore notifications, IAuditLog audit
 
         if (owner != userId)
         {
-            throw new RunAccessDeniedException($"User '{userId}' has no access to run '{runId}'.");
+            throw new ForbiddenException($"User '{userId}' has no access to run '{runId}'.");
         }
 
         return audit.GetRun(runId);

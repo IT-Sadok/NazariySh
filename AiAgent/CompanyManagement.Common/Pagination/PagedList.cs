@@ -1,4 +1,4 @@
-namespace CompanyManagement.Application.Pagination;
+namespace CompanyManagement.Common.Pagination;
 
 public class PagedList<T>
 {

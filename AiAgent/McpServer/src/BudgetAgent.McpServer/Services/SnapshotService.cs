@@ -5,6 +5,7 @@ using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.CompanyApi.Models;
 using BudgetAgent.McpServer.Mappers;
 using BudgetAgent.McpServer.Tools;
+using CompanyManagement.Common.Time;
 using Microsoft.Extensions.Options;
 using BudgetAgent.McpServer.Options;
 using BudgetAgent.McpServer.CompanyApi;
