@@ -1,18 +1,17 @@
+using CompanyManagement.Application.DTOs.Campaigns;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Repositories;
 
-public interface ICampaignRepository
+public interface ICampaignRepository : IRepository<Campaign>
 {
-    Task<Campaign?> FindAsync(int campaignId, CancellationToken cancellationToken);
-
     Task<Campaign?> FindForBrandAsync(int campaignId, int brandId, CancellationToken cancellationToken);
 
     Task<Campaign?> FindForUpdateAsync(int campaignId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Campaign>> GetByBrandAsync(int brandId, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<Campaign>> GetByClientAsync(int clientId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Campaign>> GetAllAsync(CampaignsQueryRequest request, CancellationToken cancellationToken);
 
     Task<decimal> SumBudgetsByPoAsync(int poId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<int, decimal>> SumBudgetsByPosAsync(IReadOnlyCollection<int> poIds, CancellationToken cancellationToken);
 }

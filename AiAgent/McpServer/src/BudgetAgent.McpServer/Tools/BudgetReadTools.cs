@@ -25,7 +25,7 @@ public class BudgetReadTools(
     public async Task<ActiveBrandsResult> ListActiveBrands(CancellationToken ct)
     {
         var accessible = await userContext.GetAccessibleBrandsAsync(ct);
-        return await brandService.GetActiveBrandsAsync(accessible, ct);
+        return await brandService.GetActiveBrandsAsync(accessible.ToHashSet(), ct);
     }
 
     [McpServerTool(Name = "get_budget_snapshot", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
@@ -80,7 +80,8 @@ public class BudgetReadTools(
         CancellationToken ct = default)
     {
         await userContext.EnsureBrandAccessAsync(brandId, ct);
-        return await invoiceService.GetInvoicesAsync(new InvoicePageRequest(brandId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to)), page, pageSize), ct);
+        var request = new InvoicePageRequest(brandId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to)), page, pageSize);
+        return await invoiceService.GetInvoicesAsync(request, ct);
     }
 
     [McpServerTool(Name = "get_supplier_performance", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
@@ -94,7 +95,8 @@ public class BudgetReadTools(
         CancellationToken ct = default)
     {
         await userContext.EnsureBrandAccessAsync(brandId, ct);
-        return await performanceService.GetSupplierPerformanceAsync(new PerformanceRequest(brandId, supplierId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to))), ct);
+        var request = new PerformanceRequest(brandId, supplierId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to)));
+        return await performanceService.GetSupplierPerformanceAsync(request, ct);
     }
 
     [McpServerTool(Name = "get_placement_performance", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
@@ -108,7 +110,8 @@ public class BudgetReadTools(
         CancellationToken ct = default)
     {
         await userContext.EnsureBrandAccessAsync(brandId, ct);
-        return await performanceService.GetPlacementPerformanceAsync(new PerformanceRequest(brandId, supplierId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to))), ct);
+        var request = new PerformanceRequest(brandId, supplierId, ParseDate(from, nameof(from)), ParseDate(to, nameof(to)));
+        return await performanceService.GetPlacementPerformanceAsync(request, ct);
     }
 
     [McpServerTool(Name = "get_campaign_effectiveness", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]

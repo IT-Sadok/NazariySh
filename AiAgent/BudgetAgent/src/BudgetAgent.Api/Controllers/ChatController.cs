@@ -14,7 +14,7 @@ namespace BudgetAgent.Api.Controllers;
 public class ChatController(IAgentRunner runner, IUserContext userContext) : ControllerBase
 {
     [HttpPost]
-    public async Task<ActionResult<ChatResponse>> AskAsync(ChatRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> AskAsync(ChatRequest request, CancellationToken cancellationToken)
     {
         var result = await runner.RunAsync(new AgentRunRequest(userContext.UserId, request.Message, RunTrigger.OnDemand), cancellationToken);
 

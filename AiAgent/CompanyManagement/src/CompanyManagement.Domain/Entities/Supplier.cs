@@ -1,9 +1,7 @@
 namespace CompanyManagement.Domain.Entities;
 
-public class Supplier
+public class Supplier : BaseEntity
 {
-    public int Id { get; set; }
-
     public string Name { get; set; } = null!;
 
     public string Notes { get; set; } = null!;

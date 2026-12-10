@@ -1,11 +1,13 @@
+using CompanyManagement.Application.DTOs.Orders;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;
+using CompanyManagement.Infrastructure.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace CompanyManagement.Infrastructure.Repositories;
 
-public class ExecutedOrderRepository(CompanyDbContext db) : IExecutedOrderRepository
+public class ExecutedOrderRepository(CompanyDbContext db) : Repository<ExecutedOrder>(db), IExecutedOrderRepository
 {
     public async Task<ExecutedOrder?> FindByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken)
     {
@@ -13,34 +15,18 @@ public class ExecutedOrderRepository(CompanyDbContext db) : IExecutedOrderReposi
             .FirstOrDefaultAsync(o => o.IdempotencyKey == idempotencyKey, cancellationToken);
     }
 
-    public async Task<ExecutedOrder?> GetByIdAsync(int orderId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ExecutedOrder>> GetAllAsync(OrdersQueryRequest request, CancellationToken cancellationToken)
     {
         return await db.ExecutedOrders.AsNoTracking()
-            .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<ExecutedOrder>> GetAllAsync(int? brandId, CancellationToken cancellationToken)
-    {
-        var orders = db.ExecutedOrders.AsNoTracking();
-
-        if (brandId is not null)
-        {
-            orders = orders.Where(o => o.BrandId == brandId);
-        }
-
-        return await orders.OrderBy(o => o.Id).ToListAsync(cancellationToken);
+            .WhereIf(request.BrandId is not null, o => o.BrandId == request.BrandId)
+            .OrderBy(o => o.Id)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<ExecutedOrder>> GetPlacementOrdersByCampaignAsync(int campaignId, CancellationToken cancellationToken)
     {
-        return await db.ExecutedOrders
-            .AsNoTracking()
+        return await db.ExecutedOrders.AsNoTracking()
             .Where(o => o.CampaignId == campaignId && o.Kind == OrderKinds.PlacementOrder)
             .ToListAsync(cancellationToken);
-    }
-
-    public void Add(ExecutedOrder order)
-    {
-        db.ExecutedOrders.Add(order);
     }
 }

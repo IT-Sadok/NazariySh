@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using BudgetAgent.McpServer.CompanyApi.Models;
+using CompanyManagement.Common.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Primitives;
 
@@ -13,7 +14,7 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
         return GetOrNullAsync<BrandModel>($"brands/{brandId}", ct);
     }
 
-    public async Task<IReadOnlyList<ActiveBrandModel>> GetActiveBrandsAsync(IReadOnlySet<int> brandIds, CancellationToken ct)
+    public async Task<IReadOnlyList<BrandModel>> GetActiveBrandsAsync(ICollection<int> brandIds, CancellationToken ct)
     {
         if (brandIds.Count == 0)
         {
@@ -22,15 +23,16 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
 
         var query = new Dictionary<string, StringValues>
         {
+            ["active"] = "true",
             ["brandIds"] = brandIds.Order().Select(id => id.ToString()).ToArray()
         };
 
-        return await GetListAsync<ActiveBrandModel>(QueryHelpers.AddQueryString("brands/active", query), ct);
+        return await GetListAsync<BrandModel>(QueryHelpers.AddQueryString("brands", query), ct);
     }
 
     public async Task<IReadOnlyList<PurchaseOrderModel>> GetPurchaseOrdersAsync(int brandId, CancellationToken ct)
     {
-        return await GetListAsync<PurchaseOrderModel>($"brands/{brandId}/purchase-orders", ct);
+        return await GetListAsync<PurchaseOrderModel>($"purchase-orders?brandId={brandId}", ct);
     }
 
     public Task<PurchaseOrderModel?> GetPurchaseOrderAsync(int poId, CancellationToken ct)
@@ -40,7 +42,7 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
 
     public async Task<IReadOnlyList<CampaignModel>> GetCampaignsAsync(int brandId, CancellationToken ct)
     {
-        return await GetListAsync<CampaignModel>($"brands/{brandId}/campaigns", ct);
+        return await GetListAsync<CampaignModel>(QueryHelpers.AddQueryString("campaigns", "brandId", brandId.ToString()), ct);
     }
 
     public Task<CampaignModel?> GetCampaignAsync(int campaignId, CancellationToken ct)
@@ -97,9 +99,19 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
         return await GetListAsync<ExecutedOrderModel>(QueryHelpers.AddQueryString("orders", parameters), ct);
     }
 
-    public async Task<IReadOnlyList<SupplierModel>> GetSuppliersAsync(CancellationToken ct)
+    public async Task<IReadOnlyList<SupplierModel>> GetSuppliersAsync(ICollection<int> supplierIds, CancellationToken ct)
     {
-        return await GetListAsync<SupplierModel>("suppliers", ct);
+        if (supplierIds.Count == 0)
+        {
+            return [];
+        }
+
+        var query = new Dictionary<string, StringValues>
+        {
+            ["supplierIds"] = supplierIds.Order().Select(id => id.ToString()).ToArray()
+        };
+
+        return await GetListAsync<SupplierModel>(QueryHelpers.AddQueryString("suppliers", query), ct);
     }
 
     public Task<SupplierModel?> GetSupplierAsync(int supplierId, CancellationToken ct)
@@ -121,7 +133,14 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
 
     public async Task<IReadOnlySet<int>> GetUserBrandsAsync(string userId, CancellationToken ct)
     {
-        return (await GetListAsync<int>($"users/{Uri.EscapeDataString(userId)}/brands", ct)).ToHashSet();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "users/me/brands");
+        request.Headers.Add(UserHeader.Name, userId);
+
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var brandIds = await response.Content.ReadFromJsonAsync<List<int>>(ct) ?? [];
+        return brandIds.ToHashSet();
     }
 
     private async Task<List<T>> GetListAsync<T>(string path, CancellationToken ct)

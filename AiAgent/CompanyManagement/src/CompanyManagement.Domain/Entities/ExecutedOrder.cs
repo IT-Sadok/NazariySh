@@ -1,9 +1,7 @@
 namespace CompanyManagement.Domain.Entities;
 
-public class ExecutedOrder
+public class ExecutedOrder : BaseEntity
 {
-    public int Id { get; set; }
-
     public string Kind { get; set; } = null!;
 
     public int BrandId { get; set; }

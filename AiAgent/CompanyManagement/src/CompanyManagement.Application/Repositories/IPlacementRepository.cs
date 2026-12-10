@@ -1,12 +1,9 @@
+using CompanyManagement.Application.DTOs.Placements;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Repositories;
 
-public interface IPlacementRepository
+public interface IPlacementRepository : IRepository<Placement>
 {
-    Task<IReadOnlyList<Placement>> GetAllAsync(int? supplierId, CancellationToken cancellationToken);
-
-    Task<Placement?> FindAsync(int placementId, CancellationToken cancellationToken);
-
-    Task<bool> ExistsAsync(int placementId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Placement>> GetAllAsync(PlacementsQueryRequest request, CancellationToken cancellationToken);
 }

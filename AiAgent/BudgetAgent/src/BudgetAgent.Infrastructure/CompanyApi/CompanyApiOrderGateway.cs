@@ -23,7 +23,7 @@ internal sealed class CompanyApiOrderGateway(IHttpClientFactory httpClientFactor
         string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        return PostAsync("placement-orders", request, idempotencyKey, cancellationToken);
+        return PostAsync($"campaigns/{request.CampaignId}/order-placement", new { request.BrandId, request.PlacementId, request.Amount, request.Currency }, idempotencyKey, cancellationToken);
     }
 
     public Task<PlacedOrder> SwitchSupplierAsync(
@@ -31,7 +31,7 @@ internal sealed class CompanyApiOrderGateway(IHttpClientFactory httpClientFactor
         string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        return PostAsync("suppliers/switch", request, idempotencyKey, cancellationToken);
+        return PostAsync($"campaigns/{request.CampaignId}/switch-supplier", new { request.BrandId, request.FromSupplierId, request.ToSupplierId, request.Amount, request.Currency }, idempotencyKey, cancellationToken);
     }
 
     private async Task<PlacedOrder> PostAsync(string path, object body, string idempotencyKey, CancellationToken cancellationToken)

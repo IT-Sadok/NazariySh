@@ -7,15 +7,15 @@ namespace CompanyManagement.Api.Controllers;
 [Route("api/[controller]")]
 public class UsersController(IUserAccessService userAccessService) : ControllerBase
 {
-    [HttpGet("{userId}/clients")]
-    public async Task<ActionResult<IReadOnlyList<int>>> GetClientsAsync(string userId, CancellationToken cancellationToken)
+    [HttpGet("me/clients")]
+    public async Task<IActionResult> GetClientsAsync(CancellationToken cancellationToken)
     {
-        return Ok(await userAccessService.GetClientIdsAsync(userId, cancellationToken));
+        return Ok(await userAccessService.GetClientIdsAsync(cancellationToken));
     }
 
-    [HttpGet("{userId}/brands")]
-    public async Task<ActionResult<IReadOnlyList<int>>> GetBrandsAsync(string userId, CancellationToken cancellationToken)
+    [HttpGet("me/brands")]
+    public async Task<IActionResult> GetBrandsAsync(CancellationToken cancellationToken)
     {
-        return Ok(await userAccessService.GetBrandIdsAsync(userId, cancellationToken));
+        return Ok(await userAccessService.GetBrandIdsAsync(cancellationToken));
     }
 }

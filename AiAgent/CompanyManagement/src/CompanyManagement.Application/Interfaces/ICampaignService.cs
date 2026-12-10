@@ -8,9 +8,7 @@ public interface ICampaignService
 
     Task<CampaignResponse> GetForBrandAsync(int campaignId, int brandId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<CampaignResponse>> GetByBrandAsync(int brandId, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<CampaignResponse>> GetByClientAsync(int clientId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<CampaignResponse>> GetAllAsync(CampaignsQueryRequest request, CancellationToken cancellationToken);
 
     Task<decimal> GetRemainingBudgetAsync(int campaignId, CancellationToken cancellationToken);
 }

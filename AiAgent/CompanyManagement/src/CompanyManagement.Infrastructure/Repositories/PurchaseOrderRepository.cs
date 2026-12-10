@@ -1,13 +1,15 @@
+using CompanyManagement.Application.DTOs.PurchaseOrders;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;
+using CompanyManagement.Infrastructure.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace CompanyManagement.Infrastructure.Repositories;
 
-public class PurchaseOrderRepository(CompanyDbContext db) : IPurchaseOrderRepository
+public class PurchaseOrderRepository(CompanyDbContext db) : Repository<PurchaseOrder>(db), IPurchaseOrderRepository
 {
-    public async Task<PurchaseOrder?> FindAsync(int poId, CancellationToken cancellationToken)
+    public override async Task<PurchaseOrder?> GetByIdAsync(int poId, CancellationToken cancellationToken)
     {
         return await WithLines().AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == poId, cancellationToken);
@@ -25,18 +27,11 @@ public class PurchaseOrderRepository(CompanyDbContext db) : IPurchaseOrderReposi
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<PurchaseOrder>> GetByBrandAsync(int brandId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<PurchaseOrder>> GetAllAsync(PurchaseOrdersQueryRequest request, CancellationToken cancellationToken)
     {
         return await WithLines().AsNoTracking()
-            .Where(p => p.BrandId == brandId)
-            .OrderBy(p => p.Id)
-            .ToListAsync(cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<PurchaseOrder>> GetByClientAsync(int clientId, CancellationToken cancellationToken)
-    {
-        return await WithLines().AsNoTracking()
-            .Where(p => p.ClientId == clientId)
+            .WhereIf(request.BrandId.HasValue, p => p.BrandId == request.BrandId)
+            .WhereIf(request.ClientId.HasValue, p => p.ClientId == request.ClientId)
             .OrderBy(p => p.Id)
             .ToListAsync(cancellationToken);
     }

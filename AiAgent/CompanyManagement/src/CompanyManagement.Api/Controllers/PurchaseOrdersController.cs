@@ -8,8 +8,14 @@ namespace CompanyManagement.Api.Controllers;
 [Route("api/purchase-orders")]
 public class PurchaseOrdersController(IPurchaseOrderService purchaseOrderService) : ControllerBase
 {
+    [HttpGet]
+    public async Task<IActionResult> GetPurchaseOrdersAsync([FromQuery] PurchaseOrdersQueryRequest request, CancellationToken cancellationToken)
+    {
+        return Ok(await purchaseOrderService.GetAllAsync(request, cancellationToken));
+    }
+
     [HttpGet("{poId}")]
-    public async Task<ActionResult<PurchaseOrderResponse>> GetPurchaseOrderAsync(int poId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetPurchaseOrderAsync(int poId, CancellationToken cancellationToken)
     {
         return Ok(await purchaseOrderService.GetByIdAsync(poId, cancellationToken));
     }

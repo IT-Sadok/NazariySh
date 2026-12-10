@@ -9,7 +9,7 @@ namespace CompanyManagement.Api.Controllers;
 public class DeliveriesController(IDeliveryService deliveryService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<DeliveryResponse>>> GetDeliveriesAsync(
+    public async Task<IActionResult> GetDeliveriesAsync(
         [FromQuery] DeliveriesQueryRequest request,
         CancellationToken cancellationToken)
     {

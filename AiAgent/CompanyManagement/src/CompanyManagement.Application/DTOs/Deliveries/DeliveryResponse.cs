@@ -1,5 +1,3 @@
-using CompanyManagement.Domain.Entities;
-
 namespace CompanyManagement.Application.DTOs.Deliveries;
 
 public record DeliveryResponse(
@@ -12,20 +10,4 @@ public record DeliveryResponse(
     long Impressions,
     long Clicks,
     decimal Cost,
-    string Currency)
-{
-    public static DeliveryResponse From(DeliveryRecord delivery)
-    {
-        return new DeliveryResponse(
-            delivery.Id,
-            delivery.Date,
-            delivery.BrandId,
-            delivery.CampaignId,
-            delivery.SupplierId,
-            delivery.PlacementId,
-            delivery.Impressions,
-            delivery.Clicks,
-            delivery.Cost,
-            delivery.Currency);
-    }
-}
+    string Currency);

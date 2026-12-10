@@ -1,5 +1,6 @@
 using CompanyManagement.Application.DTOs.Deliveries;
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
 
 namespace CompanyManagement.Application.Services;
@@ -9,7 +10,7 @@ public class DeliveryService(IDeliveryRepository deliveryRepository) : IDelivery
     public async Task<IReadOnlyList<DeliveryResponse>> GetAllAsync(DeliveriesQueryRequest request, CancellationToken cancellationToken)
     {
         var deliveries = await deliveryRepository.GetAllAsync(request, cancellationToken);
-        return deliveries.Select(DeliveryResponse.From).ToList();
+        return deliveries.Select(x => x.ToResponse()).ToList();
     }
 
     public async Task<bool> ExistsForCampaignSupplierAsync(int campaignId, int supplierId, CancellationToken cancellationToken)

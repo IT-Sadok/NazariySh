@@ -14,7 +14,7 @@ public class SimulationController(
 {
     [HttpPost("invoices")]
     [ProducesResponseType<InvoiceResponse>(StatusCodes.Status201Created)]
-    public async Task<ActionResult<InvoiceResponse>> AddInvoiceAsync(NewInvoiceRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> AddInvoiceAsync(NewInvoiceRequest request, CancellationToken cancellationToken)
     {
         var invoice = await invoiceService.AddAsync(request, cancellationToken);
         return Created($"/api/invoices?brandId={invoice.BrandId}", invoice);

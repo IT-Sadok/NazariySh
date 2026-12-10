@@ -1,11 +1,14 @@
 using System.Text.Json.Serialization;
 using CompanyManagement.Api.ExceptionHandling;
+using CompanyManagement.Api.Services;
 using CompanyManagement.Application;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -17,6 +20,7 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
 {
     context.ProblemDetails.Instance ??= context.HttpContext.Request.Path;
 });
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddOpenApi();

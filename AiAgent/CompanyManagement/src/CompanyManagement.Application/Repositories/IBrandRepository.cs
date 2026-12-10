@@ -3,15 +3,11 @@ using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Repositories;
 
-public interface IBrandRepository
+public interface IBrandRepository : IRepository<Brand>
 {
-    Task<IReadOnlyList<Brand>> GetAllAsync(DateOnly? withActivePoOn, CancellationToken cancellationToken);
+    Task<IReadOnlyList<BrandResponse>> GetAllAsync(BrandsQueryRequest request, DateOnly today, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<ActiveBrandResponse>> GetActiveAsync(DateOnly today, IReadOnlyCollection<int> brandIds, CancellationToken cancellationToken);
+    Task<BrandResponse?> GetByIdAsync(int brandId, DateOnly today, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Brand>> GetByClientAsync(int clientId, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<int>> GetIdsByClientsAsync(IReadOnlyCollection<int> clientIds, CancellationToken cancellationToken);
-
-    Task<Brand?> FindAsync(int brandId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<int>> GetIdsByClientsAsync(ICollection<int> clientIds, CancellationToken cancellationToken);
 }

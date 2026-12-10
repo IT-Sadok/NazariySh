@@ -1,5 +1,6 @@
 using BudgetAgent.Infrastructure.Http;
 using BudgetAgent.Infrastructure.Options;
+using CompanyManagement.Common.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol.Client;
@@ -11,8 +12,6 @@ public class McpClientFactory(
     IOptions<ServicesOptions> services,
     ILoggerFactory loggerFactory) : IMcpClientFactory
 {
-    private const string UserHeader = "X-User-Id";
-
     public async Task<McpClient> CreateAsync(string userId, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
@@ -23,7 +22,7 @@ public class McpClientFactory(
                 Endpoint = new Uri(services.Value.McpServer),
                 Name = "budget-agent-mcp",
                 TransportMode = HttpTransportMode.StreamableHttp,
-                AdditionalHeaders = new Dictionary<string, string> { [UserHeader] = userId }
+                AdditionalHeaders = new Dictionary<string, string> { [UserHeader.Name] = userId }
             },
             httpClientFactory.CreateClient(HttpClientNames.Mcp),
             loggerFactory,

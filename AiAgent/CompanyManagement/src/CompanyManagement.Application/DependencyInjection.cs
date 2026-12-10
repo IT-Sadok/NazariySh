@@ -1,5 +1,6 @@
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Services;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CompanyManagement.Application;
@@ -19,12 +20,14 @@ public static class DependencyInjection
         services.AddScoped<IPlacementService, PlacementService>();
         services.AddScoped<IUserAccessService, UserAccessService>();
 
-        services.AddScoped<IOrderLedger, OrderLedger>();
+        services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<ICampaignBudgetService, CampaignBudgetService>();
         services.AddScoped<IPlacementOrderService, PlacementOrderService>();
         services.AddScoped<ISupplierSwitchService, SupplierSwitchService>();
 
         services.AddScoped<IDemoDataService, DemoDataService>();
+
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 
         return services;
     }

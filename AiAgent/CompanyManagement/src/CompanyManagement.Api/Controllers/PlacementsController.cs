@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Suppliers;
+using CompanyManagement.Application.DTOs.Placements;
 using CompanyManagement.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,13 +9,13 @@ namespace CompanyManagement.Api.Controllers;
 public class PlacementsController(IPlacementService placementService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<PlacementResponse>>> GetPlacementsAsync([FromQuery] int? supplierId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetPlacementsAsync([FromQuery] PlacementsQueryRequest request, CancellationToken cancellationToken)
     {
-        return Ok(await placementService.GetAllAsync(supplierId, cancellationToken));
+        return Ok(await placementService.GetAllAsync(request, cancellationToken));
     }
 
     [HttpGet("{placementId}")]
-    public async Task<ActionResult<PlacementResponse>> GetPlacementAsync(int placementId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetPlacementAsync(int placementId, CancellationToken cancellationToken)
     {
         return Ok(await placementService.GetByIdAsync(placementId, cancellationToken));
     }

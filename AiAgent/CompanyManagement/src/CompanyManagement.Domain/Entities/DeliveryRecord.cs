@@ -1,9 +1,7 @@
 namespace CompanyManagement.Domain.Entities;
 
-public class DeliveryRecord
+public class DeliveryRecord : BaseEntity
 {
-    public int Id { get; set; }
-
     public DateOnly Date { get; set; }
 
     public int BrandId { get; set; }

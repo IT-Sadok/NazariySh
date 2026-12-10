@@ -1,5 +1,6 @@
-using CompanyManagement.Application.DTOs.Suppliers;
+using CompanyManagement.Application.DTOs.Placements;
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Common.Exceptions;
 
@@ -7,18 +8,18 @@ namespace CompanyManagement.Application.Services;
 
 public class PlacementService(IPlacementRepository placementRepository) : IPlacementService
 {
-    public async Task<IReadOnlyList<PlacementResponse>> GetAllAsync(int? supplierId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<PlacementResponse>> GetAllAsync(PlacementsQueryRequest request, CancellationToken cancellationToken)
     {
-        var all = await placementRepository.GetAllAsync(supplierId, cancellationToken);
-        return all.Select(PlacementResponse.From).ToList();
+        var all = await placementRepository.GetAllAsync(request, cancellationToken);
+        return all.Select(x => x.ToResponse()).ToList();
     }
 
     public async Task<PlacementResponse> GetByIdAsync(int placementId, CancellationToken cancellationToken)
     {
-        var placement = await placementRepository.FindAsync(placementId, cancellationToken)
+        var placement = await placementRepository.GetByIdAsync(placementId, cancellationToken)
             ?? throw new NotFoundException($"Placement '{placementId}' was not found.");
 
-        return PlacementResponse.From(placement);
+        return placement.ToResponse();
     }
 
     public async Task EnsureExistsAsync(int placementId, CancellationToken cancellationToken)

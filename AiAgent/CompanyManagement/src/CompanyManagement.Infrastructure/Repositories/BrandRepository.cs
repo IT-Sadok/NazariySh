@@ -2,64 +2,70 @@ using CompanyManagement.Application.DTOs.Brands;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;
+using CompanyManagement.Infrastructure.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace CompanyManagement.Infrastructure.Repositories;
 
-public class BrandRepository(CompanyDbContext db) : IBrandRepository
+public class BrandRepository(CompanyDbContext db) : Repository<Brand>(db), IBrandRepository
 {
-    public async Task<IReadOnlyList<Brand>> GetAllAsync(DateOnly? withActivePoOn, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<BrandResponse>> GetAllAsync(BrandsQueryRequest request, DateOnly today, CancellationToken cancellationToken)
     {
-        var brands = db.Brands.AsNoTracking();
+        var brandIds = request.BrandIds ?? [];
 
-        if (withActivePoOn is { } date)
-        {
-            brands = brands.Where(b => db.PurchaseOrders.Any(p => p.BrandId == b.Id && p.StartDate <= date && p.EndDate >= date));
-        }
-
-        return await brands.OrderBy(b => b.Id).ToListAsync(cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<ActiveBrandResponse>> GetActiveAsync(
-        DateOnly today,
-        IReadOnlyCollection<int> brandIds,
-        CancellationToken cancellationToken)
-    {
-        var rows = await db.Brands.AsNoTracking()
-            .Where(b => brandIds.Contains(b.Id))
-            .Join(
-                db.PurchaseOrders.AsNoTracking().Where(p => p.StartDate <= today && p.EndDate >= today),
-                b => b.Id,
-                p => p.BrandId,
-                (b, p) => new { Brand = b, Po = p })
+        return await db.Brands.AsNoTracking()
+            .WhereIf(brandIds.Length > 0, b => brandIds.Contains(b.Id))
+            .WhereIf(request.ClientId is not null, b => b.ClientId == request.ClientId)
+            .Select(b => new
+            {
+                Brand = b,
+                Po = db.PurchaseOrders
+                    .Where(p => p.BrandId == b.Id && p.StartDate <= today && p.EndDate >= today)
+                    .OrderBy(p => p.Id)
+                    .FirstOrDefault()
+            })
+            .WhereIf(request.Active, x => x.Po != null)
             .OrderBy(x => x.Brand.Id)
-            .ThenBy(x => x.Po.Id)
-            .Select(x => new ActiveBrandResponse(x.Brand.Id, x.Brand.Name, x.Po.Id, x.Po.StartDate, x.Po.EndDate, x.Po.Currency))
+            .Select(x => new BrandResponse(
+                x.Brand.Id,
+                x.Brand.Name,
+                x.Brand.ClientId,
+                (int?)x.Po!.Id,
+                (DateOnly?)x.Po.StartDate,
+                (DateOnly?)x.Po.EndDate,
+                x.Po.Currency))
             .ToListAsync(cancellationToken);
-
-        return rows.DistinctBy(r => r.BrandId).ToList();
     }
 
-    public async Task<IReadOnlyList<Brand>> GetByClientAsync(int clientId, CancellationToken cancellationToken)
+    public async Task<BrandResponse?> GetByIdAsync(int brandId, DateOnly today, CancellationToken cancellationToken)
     {
         return await db.Brands.AsNoTracking()
-            .Where(b => b.ClientId == clientId)
-            .OrderBy(b => b.Id)
-            .ToListAsync(cancellationToken);
+            .Where(b => b.Id == brandId)
+            .Select(b => new
+            {
+                Brand = b,
+                Po = db.PurchaseOrders
+                    .Where(p => p.BrandId == b.Id && p.StartDate <= today && p.EndDate >= today)
+                    .OrderBy(p => p.Id)
+                    .FirstOrDefault()
+            })
+            .Select(x => new BrandResponse(
+                x.Brand.Id,
+                x.Brand.Name,
+                x.Brand.ClientId,
+                (int?)x.Po!.Id,
+                (DateOnly?)x.Po.StartDate,
+                (DateOnly?)x.Po.EndDate,
+                x.Po.Currency))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<int>> GetIdsByClientsAsync(IReadOnlyCollection<int> clientIds, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<int>> GetIdsByClientsAsync(ICollection<int> clientIds, CancellationToken cancellationToken)
     {
         return await db.Brands.AsNoTracking()
             .Where(b => clientIds.Contains(b.ClientId))
             .OrderBy(b => b.Id)
             .Select(b => b.Id)
             .ToListAsync(cancellationToken);
-    }
-
-    public async Task<Brand?> FindAsync(int brandId, CancellationToken cancellationToken)
-    {
-        return await db.Brands.AsNoTracking()
-            .FirstOrDefaultAsync(b => b.Id == brandId, cancellationToken);
     }
 }

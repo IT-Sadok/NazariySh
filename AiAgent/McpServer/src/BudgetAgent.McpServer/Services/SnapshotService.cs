@@ -35,7 +35,8 @@ public class SnapshotService(
         var campaigns = (await companyApi.GetCampaignsAsync(brandId, ct)).Where(c => c.PoId == po.Id).ToList();
         var deliveries = await companyApi.GetDeliveriesAsync(brandId, new DeliveryQuery(po.StartDate, po.EndDate), ct);
         var invoiced = await companyApi.GetInvoicedTotalAsync(po, ct);
-        var suppliers = await companyApi.GetSuppliersAsync(ct);
+        var supplierIds = deliveries.Select(d => d.SupplierId).ToHashSet();
+        var suppliers = await companyApi.GetSuppliersAsync(supplierIds, ct);
         var orders = await companyApi.GetOrdersAsync(brandId, ct);
 
         var input = new SnapshotInput

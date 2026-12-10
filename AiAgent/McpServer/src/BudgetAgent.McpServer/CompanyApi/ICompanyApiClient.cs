@@ -6,7 +6,7 @@ public interface ICompanyApiClient
 {
     Task<BrandModel?> GetBrandAsync(int brandId, CancellationToken ct);
 
-    Task<IReadOnlyList<ActiveBrandModel>> GetActiveBrandsAsync(IReadOnlySet<int> brandIds, CancellationToken ct);
+    Task<IReadOnlyList<BrandModel>> GetActiveBrandsAsync(ICollection<int> brandIds, CancellationToken ct);
 
     Task<IReadOnlyList<PurchaseOrderModel>> GetPurchaseOrdersAsync(int brandId, CancellationToken ct);
 
@@ -26,7 +26,7 @@ public interface ICompanyApiClient
 
     Task<IReadOnlyList<ExecutedOrderModel>> GetOrdersAsync(int brandId, CancellationToken ct);
 
-    Task<IReadOnlyList<SupplierModel>> GetSuppliersAsync(CancellationToken ct);
+    Task<IReadOnlyList<SupplierModel>> GetSuppliersAsync(ICollection<int> supplierIds, CancellationToken ct);
 
     Task<SupplierModel?> GetSupplierAsync(int supplierId, CancellationToken ct);
 

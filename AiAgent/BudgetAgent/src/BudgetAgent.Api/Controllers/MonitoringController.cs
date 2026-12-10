@@ -15,7 +15,7 @@ public class MonitoringController(IMonitoringService monitoringService, IPolicyS
 {
     [RequireUser]
     [HttpGet("notifications")]
-    public async Task<ActionResult<IReadOnlyList<Notification>>> GetNotificationsAsync(
+    public async Task<IActionResult> GetNotificationsAsync(
         [FromQuery] int? brandId,
         CancellationToken cancellationToken)
     {
@@ -24,26 +24,26 @@ public class MonitoringController(IMonitoringService monitoringService, IPolicyS
 
     [RequireUser]
     [HttpGet("audit/{runId}")]
-    public ActionResult<IReadOnlyList<AuditEvent>> GetRun(string runId)
+    public IActionResult GetRun(string runId)
     {
         return Ok(monitoringService.GetRun(runId));
     }
 
     [RequireUser]
     [HttpGet("audit")]
-    public ActionResult<IReadOnlyList<AuditEvent>> GetRecent([FromQuery] int limit = 100)
+    public IActionResult GetRecent([FromQuery] int limit = 100)
     {
         return Ok(monitoringService.GetRecent(Math.Clamp(limit, 1, 1000)));
     }
 
     [HttpGet("admin/policy")]
-    public ActionResult<PolicyOptions> GetPolicy()
+    public IActionResult GetPolicy()
     {
         return Ok(policyState.Current);
     }
 
     [HttpPut("admin/kill-switch")]
-    public ActionResult<PolicyOptions> SetKillSwitch(KillSwitchRequest request)
+    public IActionResult SetKillSwitch(KillSwitchRequest request)
     {
         policyState.SetKillSwitch(request.Enabled);
         return Ok(policyState.Current);

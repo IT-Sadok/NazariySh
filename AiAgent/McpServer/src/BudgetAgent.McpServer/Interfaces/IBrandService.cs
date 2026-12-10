@@ -4,5 +4,5 @@ namespace BudgetAgent.McpServer.Interfaces;
 
 public interface IBrandService
 {
-    Task<ActiveBrandsResult> GetActiveBrandsAsync(IReadOnlySet<int> accessibleBrandIds, CancellationToken ct);
+    Task<ActiveBrandsResult> GetActiveBrandsAsync(ICollection<int> accessibleBrandIds, CancellationToken ct);
 }

@@ -1,24 +1,32 @@
+using CompanyManagement.Application.DTOs.Campaigns;
 using CompanyManagement.Application.DTOs.Orders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Application.Validation;
 using CompanyManagement.Common.Exceptions;
 using CompanyManagement.Domain.Entities;
+using FluentValidation;
 
 namespace CompanyManagement.Application.Services;
 
-public class CampaignBudgetService(ICampaignRepository campaignRepository, IPoBalanceService poBalanceService, IOrderLedger ledger) : ICampaignBudgetService
+public class CampaignBudgetService(
+    ICampaignRepository campaignRepository,
+    IPoBalanceService poBalanceService,
+    IOrderService orderService,
+    IValidator<BudgetIncreaseRequest> requestValidator) : ICampaignBudgetService
 {
-    public async Task<OrderResult> IncreaseBudgetAsync(int campaignId, BudgetIncreaseRequest request, string idempotencyKey, CancellationToken cancellationToken)
+    public async Task<OrderResult> IncreaseBudgetAsync(BudgetIncreaseRequest request, string idempotencyKey, CancellationToken cancellationToken)
     {
-        var fingerprint = new OrderFingerprint(
-            OrderKinds.BudgetIncrease, null, campaignId, null, null, null, request.Amount, request.Currency);
+        await requestValidator.ValidateAndThrowAsync(request, cancellationToken);
 
-        return await ledger.ExecuteAsync(idempotencyKey, fingerprint, async () =>
+        var fingerprint = new OrderFingerprint(
+            OrderKinds.BudgetIncrease, null, request.CampaignId, null, null, null, request.Amount, request.Currency);
+
+        return await orderService.ExecuteAsync(idempotencyKey, fingerprint, async () =>
         {
-            // Loaded for update on purpose: the ledger saves the new budget together with the order.
-            var campaign = await campaignRepository.FindForUpdateAsync(campaignId, cancellationToken)
-                ?? throw new NotFoundException($"Campaign '{campaignId}' was not found.");
+            // Loaded for update on purpose: the order service saves the new budget together with the order.
+            var campaign = await campaignRepository.FindForUpdateAsync(request.CampaignId, cancellationToken)
+                ?? throw new NotFoundException($"Campaign '{request.CampaignId}' was not found.");
 
             var balance = await poBalanceService.GetAsync(campaign.PoId, cancellationToken);
             SpendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, balance.Unallocated);

@@ -1,9 +1,11 @@
 using CompanyManagement.Application.DTOs.Invoices;
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Common.Exceptions;
 using CompanyManagement.Common.Time;
 using CompanyManagement.Domain.Entities;
+using FluentValidation;
 
 namespace CompanyManagement.Application.Services;
 
@@ -12,23 +14,17 @@ public class InvoiceService(
     IPurchaseOrderRepository purchaseOrderRepository,
     ISupplierRepository supplierRepository,
     IUnitOfWork unitOfWork,
-    ITimeProvider clock) : IInvoiceService
+    ITimeProvider clock,
+    IValidator<NewInvoiceRequest> newInvoiceValidator) : IInvoiceService
 {
-    private const int MaxPageSize = 100;
-
     public async Task<InvoicePageResponse> GetAllPagedAsync(InvoicesQueryRequest request, CancellationToken cancellationToken)
     {
-        request.PageSize = Math.Min(request.PageSize, MaxPageSize);
-
         return await invoiceRepository.GetAllPagedAsync(request, cancellationToken);
     }
 
     public async Task<InvoiceResponse> AddAsync(NewInvoiceRequest request, CancellationToken cancellationToken)
     {
-        if (request.Amount <= 0)
-        {
-            throw new ValidationException("Amount must be positive.");
-        }
+        await newInvoiceValidator.ValidateAndThrowAsync(request, cancellationToken);
 
         var today = clock.Today;
         var po = await purchaseOrderRepository.FindActiveForUpdateAsync(request.BrandId, today, cancellationToken)
@@ -52,6 +48,6 @@ public class InvoiceService(
         po.LastSyncedAt = clock.UtcNow;
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return InvoiceResponse.From(invoice);
+        return invoice.ToResponse();
     }
 }

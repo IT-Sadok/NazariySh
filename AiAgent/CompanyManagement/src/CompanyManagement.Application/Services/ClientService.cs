@@ -1,24 +1,31 @@
 using CompanyManagement.Application.DTOs.Clients;
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Common.Exceptions;
+using CompanyManagement.Common.Pagination;
 
 namespace CompanyManagement.Application.Services;
 
 public class ClientService(IClientRepository clientRepository) : IClientService
 {
-    public async Task<IReadOnlyList<ClientResponse>> GetAllAsync(CancellationToken cancellationToken)
+    public async Task<PagedList<ClientResponse>> GetAllPagedAsync(ClientsQueryRequest request, CancellationToken cancellationToken)
     {
-        var all = await clientRepository.GetAllAsync(cancellationToken);
-        return all.Select(ClientResponse.From).ToList();
+        var clients = await clientRepository.GetAllPagedAsync(request, cancellationToken);
+
+        return new PagedList<ClientResponse>(
+            clients.Items.Select(c => c.ToResponse()).ToList(),
+            clients.TotalCount,
+            clients.PageNumber,
+            clients.PageSize);
     }
 
     public async Task<ClientResponse> GetByIdAsync(int clientId, CancellationToken cancellationToken)
     {
-        var client = await clientRepository.FindAsync(clientId, cancellationToken)
+        var client = await clientRepository.GetByIdAsync(clientId, cancellationToken)
             ?? throw new NotFoundException($"Client '{clientId}' was not found.");
 
-        return ClientResponse.From(client);
+        return client.ToResponse();
     }
 
     public async Task EnsureExistsAsync(int clientId, CancellationToken cancellationToken)

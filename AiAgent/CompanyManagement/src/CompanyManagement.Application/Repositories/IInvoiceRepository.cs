@@ -3,9 +3,7 @@ using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Repositories;
 
-public interface IInvoiceRepository
+public interface IInvoiceRepository : IRepository<Invoice>
 {
     Task<InvoicePageResponse> GetAllPagedAsync(InvoicesQueryRequest request, CancellationToken cancellationToken);
-
-    void Add(Invoice invoice);
 }

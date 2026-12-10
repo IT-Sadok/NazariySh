@@ -1,10 +1,10 @@
-using CompanyManagement.Application.DTOs.Suppliers;
+using CompanyManagement.Application.DTOs.Placements;
 
 namespace CompanyManagement.Application.Interfaces;
 
 public interface IPlacementService
 {
-    Task<IReadOnlyList<PlacementResponse>> GetAllAsync(int? supplierId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<PlacementResponse>> GetAllAsync(PlacementsQueryRequest request, CancellationToken cancellationToken);
 
     Task<PlacementResponse> GetByIdAsync(int placementId, CancellationToken cancellationToken);
 

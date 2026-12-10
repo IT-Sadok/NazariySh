@@ -1,20 +1,19 @@
 using BudgetAgent.McpServer.CompanyApi;
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.Tools;
+using CompanyManagement.Common.Identity;
 
 namespace BudgetAgent.McpServer.Services;
 
 public class UserContext(IHttpContextAccessor httpContextAccessor, ICompanyApiClient companyApi) : IUserContext
 {
-    public const string UserHeader = "X-User-Id";
-
     private IReadOnlySet<int>? _brands;
 
     public string UserId
     {
         get
         {
-            var value = httpContextAccessor.HttpContext?.Request.Headers[UserHeader].ToString();
+            var value = httpContextAccessor.HttpContext?.Request.Headers[UserHeader.Name].ToString();
             return string.IsNullOrWhiteSpace(value) ? throw ToolErrors.Unauthenticated() : value;
         }
     }

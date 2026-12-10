@@ -1,9 +1,7 @@
 namespace CompanyManagement.Domain.Entities;
 
-public class PurchaseOrder
+public class PurchaseOrder : BaseEntity
 {
-    public int Id { get; set; }
-
     public int ClientId { get; set; }
 
     public int BrandId { get; set; }

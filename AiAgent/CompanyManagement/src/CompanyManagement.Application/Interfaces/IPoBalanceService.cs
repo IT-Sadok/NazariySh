@@ -8,4 +8,6 @@ public interface IPoBalanceService
     Task<PoBalance> GetAsync(int poId, CancellationToken cancellationToken);
 
     Task<PoBalance> GetAsync(PurchaseOrder po, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<int, PoBalance>> GetAllAsync(IReadOnlyCollection<PurchaseOrder> pos, CancellationToken cancellationToken);
 }

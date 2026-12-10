@@ -1,9 +1,7 @@
 namespace CompanyManagement.Domain.Entities;
 
-public class Invoice
+public class Invoice : BaseEntity
 {
-    public int Id { get; set; }
-
     public int BrandId { get; set; }
 
     public int PoId { get; set; }

@@ -1,10 +1,11 @@
+using CompanyManagement.Common.Pagination;
 using CompanyManagement.Application.DTOs.Clients;
 
 namespace CompanyManagement.Application.Interfaces;
 
 public interface IClientService
 {
-    Task<IReadOnlyList<ClientResponse>> GetAllAsync(CancellationToken cancellationToken);
+    Task<PagedList<ClientResponse>> GetAllPagedAsync(ClientsQueryRequest request, CancellationToken cancellationToken);
 
     Task<ClientResponse> GetByIdAsync(int clientId, CancellationToken cancellationToken);
 

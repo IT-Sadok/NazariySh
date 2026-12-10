@@ -1,5 +1,6 @@
 using CompanyManagement.Application.DTOs.Orders;
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Common.Exceptions;
 using CompanyManagement.Common.Time;
@@ -7,11 +8,11 @@ using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Services;
 
-public class OrderLedger(
+public class OrderService(
     IExecutedOrderRepository executedOrderRepository,
     IUnitOfWork unitOfWork,
     IOrderExecutionLock executionLock,
-    ITimeProvider clock) : IOrderLedger
+    ITimeProvider clock) : IOrderService
 {
     public async Task<OrderResult> ExecuteAsync(string idempotencyKey, OrderFingerprint request, Func<Task<OrderDraft>> placeOrder, CancellationToken cancellationToken)
     {
@@ -31,7 +32,7 @@ public class OrderLedger(
                     throw new ConflictException($"Idempotency-Key '{idempotencyKey}' was already used for a different request.");
                 }
 
-                return new OrderResult(ExecutedOrderResponse.From(existing), Created: false);
+                return new OrderResult(existing.ToResponse(), Created: false);
             }
 
             // Entities the callback changes are saved with the order below, by the same unit of work.
@@ -53,7 +54,7 @@ public class OrderLedger(
             executedOrderRepository.Add(order);
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return new OrderResult(ExecutedOrderResponse.From(order), Created: true);
+            return new OrderResult(order.ToResponse(), Created: true);
         }
         finally
         {
@@ -66,12 +67,12 @@ public class OrderLedger(
         var order = await executedOrderRepository.GetByIdAsync(orderId, cancellationToken)
             ?? throw new NotFoundException($"Order '{orderId}' was not found.");
 
-        return ExecutedOrderResponse.From(order);
+        return order.ToResponse();
     }
 
-    public async Task<IReadOnlyList<ExecutedOrderResponse>> GetAllAsync(int? brandId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ExecutedOrderResponse>> GetAllAsync(OrdersQueryRequest request, CancellationToken cancellationToken)
     {
-        var all = await executedOrderRepository.GetAllAsync(brandId, cancellationToken);
-        return all.Select(ExecutedOrderResponse.From).ToList();
+        var all = await executedOrderRepository.GetAllAsync(request, cancellationToken);
+        return all.Select(x => x.ToResponse()).ToList();
     }
 }

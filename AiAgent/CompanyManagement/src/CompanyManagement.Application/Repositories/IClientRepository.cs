@@ -1,14 +1,12 @@
+using CompanyManagement.Application.DTOs.Clients;
+using CompanyManagement.Common.Pagination;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Repositories;
 
-public interface IClientRepository
+public interface IClientRepository : IRepository<Client>
 {
-    Task<IReadOnlyList<Client>> GetAllAsync(CancellationToken cancellationToken);
+    Task<PagedList<Client>> GetAllPagedAsync(ClientsQueryRequest request, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<int>> GetAllIdsAsync(CancellationToken cancellationToken);
-
-    Task<Client?> FindAsync(int clientId, CancellationToken cancellationToken);
-
-    Task<bool> ExistsAsync(int clientId, CancellationToken cancellationToken);
 }

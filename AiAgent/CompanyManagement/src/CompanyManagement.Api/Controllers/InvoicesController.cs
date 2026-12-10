@@ -9,7 +9,7 @@ namespace CompanyManagement.Api.Controllers;
 public class InvoicesController(IInvoiceService invoiceService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<InvoicePageResponse>> GetInvoicesAsync(
+    public async Task<IActionResult> GetInvoicesAsync(
         [FromQuery] InvoicesQueryRequest request,
         CancellationToken cancellationToken)
     {

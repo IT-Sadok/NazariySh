@@ -1,12 +1,9 @@
+using CompanyManagement.Application.DTOs.Suppliers;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Repositories;
 
-public interface ISupplierRepository
+public interface ISupplierRepository : IRepository<Supplier>
 {
-    Task<IReadOnlyList<Supplier>> GetAllAsync(CancellationToken cancellationToken);
-
-    Task<Supplier?> FindAsync(int supplierId, CancellationToken cancellationToken);
-
-    Task<bool> ExistsAsync(int supplierId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Supplier>> GetAllAsync(SuppliersQueryRequest request, CancellationToken cancellationToken);
 }

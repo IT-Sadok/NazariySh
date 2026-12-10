@@ -1,27 +1,21 @@
+using CompanyManagement.Application.DTOs.Suppliers;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;
+using CompanyManagement.Infrastructure.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace CompanyManagement.Infrastructure.Repositories;
 
-public class SupplierRepository(CompanyDbContext db) : ISupplierRepository
+public class SupplierRepository(CompanyDbContext db) : Repository<Supplier>(db), ISupplierRepository
 {
-    public async Task<IReadOnlyList<Supplier>> GetAllAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Supplier>> GetAllAsync(SuppliersQueryRequest request, CancellationToken cancellationToken)
     {
+        var supplierIds = request.SupplierIds ?? [];
+
         return await db.Suppliers.AsNoTracking()
+            .WhereIf(supplierIds.Length > 0, s => supplierIds.Contains(s.Id))
             .OrderBy(s => s.Id)
             .ToListAsync(cancellationToken);
-    }
-
-    public async Task<Supplier?> FindAsync(int supplierId, CancellationToken cancellationToken)
-    {
-        return await db.Suppliers.AsNoTracking()
-            .FirstOrDefaultAsync(s => s.Id == supplierId, cancellationToken);
-    }
-
-    public async Task<bool> ExistsAsync(int supplierId, CancellationToken cancellationToken)
-    {
-        return await db.Suppliers.AnyAsync(s => s.Id == supplierId, cancellationToken);
     }
 }
