@@ -1,0 +1,3 @@
+namespace CompanyManagement.Application.DTOs.Auth;
+
+public record RegisterRequest(string Name, string Email, string Password);

@@ -6,7 +6,7 @@ namespace CompanyManagement.Infrastructure.Repositories;
 
 public class UserClientRepository(CompanyDbContext db) : IUserClientRepository
 {
-    public async Task<IReadOnlyList<int>> GetClientIdsAsync(string userId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<int>> GetClientIdsAsync(Guid userId, CancellationToken cancellationToken)
     {
         return await db.UserClients.AsNoTracking()
             .Where(u => u.UserId == userId)

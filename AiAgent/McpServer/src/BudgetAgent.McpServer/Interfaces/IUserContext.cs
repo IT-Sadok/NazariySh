@@ -2,7 +2,7 @@ namespace BudgetAgent.McpServer.Interfaces;
 
 public interface IUserContext
 {
-    string UserId { get; }
+    Guid UserId { get; }
 
     Task<IReadOnlySet<int>> GetAccessibleBrandsAsync(CancellationToken ct);
 

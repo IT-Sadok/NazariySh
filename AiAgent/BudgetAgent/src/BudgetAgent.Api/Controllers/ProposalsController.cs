@@ -1,13 +1,13 @@
 using BudgetAgent.Api.DTOs;
-using BudgetAgent.Api.Filters;
 using BudgetAgent.Application.DTOs.Proposals;
 using BudgetAgent.Application.Proposals;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BudgetAgent.Api.Controllers;
 
 [ApiController]
-[RequireUser]
+[Authorize]
 [Route("api/[controller]")]
 public class ProposalsController(IProposalService proposalService) : ControllerBase
 {

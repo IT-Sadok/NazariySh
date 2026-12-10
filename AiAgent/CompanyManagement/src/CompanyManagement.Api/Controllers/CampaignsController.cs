@@ -1,12 +1,14 @@
 using CompanyManagement.Application.DTOs.Campaigns;
 using CompanyManagement.Application.DTOs.Orders;
 using CompanyManagement.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CompanyManagement.Api.DTOs;
 
 namespace CompanyManagement.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class CampaignsController(
     ICampaignService campaignService,

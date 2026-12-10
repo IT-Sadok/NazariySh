@@ -1,24 +1,16 @@
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Common.Auth;
 using CompanyManagement.Common.Exceptions;
-using CompanyManagement.Common.Identity;
+using System.Security.Claims;
 
 namespace CompanyManagement.Api.Services;
 
 public class UserContext(IHttpContextAccessor httpContextAccessor) : IUserContext
 {
-    public const string SystemUserId = "system-agent";
+    private ClaimsPrincipal Principal =>
+        httpContextAccessor.HttpContext?.User ?? throw new UnauthorizedException("No authenticated user.");
 
-    public string UserId
-    {
-        get
-        {
-            var value = httpContextAccessor.HttpContext?.Request.Headers[UserHeader.Name].ToString();
+    public Guid UserId => Principal.GetUserId();
 
-            return string.IsNullOrWhiteSpace(value)
-                ? throw new UnauthorizedException($"The {UserHeader.Name} header is required.")
-                : value;
-        }
-    }
-
-    public bool HasAllClientsAccess => UserId.Equals(SystemUserId);
+    public bool HasAllClientsAccess => Principal.IsInRole(AuthRoles.SystemAgent);
 }

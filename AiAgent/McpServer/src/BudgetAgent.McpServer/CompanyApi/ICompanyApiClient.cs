@@ -34,5 +34,5 @@ public interface ICompanyApiClient
 
     Task<PlacementModel?> GetPlacementAsync(int placementId, CancellationToken ct);
 
-    Task<IReadOnlySet<int>> GetUserBrandsAsync(string userId, CancellationToken ct);
+    Task<IReadOnlySet<int>> GetUserBrandsAsync(CancellationToken ct);
 }

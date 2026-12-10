@@ -31,6 +31,8 @@ It needs two other services from this repository:
    | `Anthropic:Model` | `claude-sonnet-5-5` |
    | `Agent:MaxIterations` / `TimeoutInMinutes` / `MaxTokensPerRun` | 8 / 2 / 300000 |
    | `Services:CompanyApi` / `Services:McpServer` | `https://localhost:7100` / `https://localhost:7200/mcp` |
+   | `Jwt:Key` / `Jwt:Issuer` / `Jwt:Audience` | dev values in `appsettings.Development.json`, identical in all three services; use user-secrets or env vars outside dev |
+   | `SystemAgent:Email` / `SystemAgent:Password` | the seeded `system-agent` account, used for the agent's own tool calls |
    | `Policy:KillSwitch`, `Policy:ShadowMode` | `false`, `false` |
    | `Policy:MaxDataAgeInMinutes` | 1440 (data older than this is stale) |
    | `Policy:DefaultSpendLimit`, `Policy:BrandSpendLimits` | 10000; brand 2: 30000, brand 4: 25000 |
@@ -50,15 +52,19 @@ Swagger: https://localhost:7300/swagger (agent) and https://localhost:7100/swagg
 
 ## Ask
 
-Every request needs an `X-User-Id` header. Brands: Cardiovex 1, Dermalux 2, Neurafen 3, Pulmora 4, Glucentra 5.
+Every request needs an `Authorization: Bearer <token>` header. Get a token from the company API (`POST https://localhost:7100/api/auth/login`); the same JWT is validated by all three services and forwarded on every hop. Brands: Cardiovex 1, Dermalux 2, Neurafen 3, Pulmora 4, Glucentra 5.
 
-| User | Sees |
-|---|---|
-| `planner-1` | all five brands |
-| `planner-2` | Neurafen and Pulmora only |
+| User (seeded) | Password | Sees |
+|---|---|---|
+| `planner-1@company.local` | `Planner1!Pass` | all five brands |
+| `planner-2@company.local` | `Planner2!Pass` | Neurafen and Pulmora only |
+| `system-agent@company.local` | `SystemAgent!Pass1` | service account used by the agent itself (all brands) |
+
+New users can sign up with `POST /api/auth/register`; they see no brands until linked to a client. `GET /api/auth/me` returns the current user. `POST /api/auth/refresh` rotates the HttpOnly `refreshToken` cookie set at login and returns a new access token, and `POST /api/auth/logout` revokes all of the user's refresh tokens (the access token stays valid until it expires).
 
 ```
-curl -s -X POST https://localhost:7300/api/chat -H "Content-Type: application/json" -H "X-User-Id: planner-1" -d '{"message":"How is the budget for Dermalux?"}'
+TOKEN=$(curl -sk -X POST https://localhost:7100/api/auth/login -H "Content-Type: application/json" -d '{"email":"planner-1@company.local","password":"Planner1!Pass"}' | jq -r .accessToken)
+curl -s -X POST https://localhost:7300/api/chat -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" -d '{"message":"How is the budget for Dermalux?"}'
 ```
 
 | User | Prompt | Expected |
@@ -76,9 +82,9 @@ and `usage`.
 ## Approve or reject a proposal
 
 ```
-curl -s https://localhost:7300/api/proposals -H "X-User-Id: planner-2"
-curl -s -X POST https://localhost:7300/api/proposals/{id}/accept -H "X-User-Id: planner-2"
-curl -s -X POST https://localhost:7300/api/proposals/{id}/reject -H "Content-Type: application/json" -H "X-User-Id: planner-2" -d '{"reason":"not now"}'
+curl -s https://localhost:7300/api/proposals -H "Authorization: Bearer $TOKEN"
+curl -s -X POST https://localhost:7300/api/proposals/{id}/accept -H "Authorization: Bearer $TOKEN"
+curl -s -X POST https://localhost:7300/api/proposals/{id}/reject -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" -d '{"reason":"not now"}'
 ```
 
 `GET /api/notifications` lists notifications, and `GET /api/audit/{runId}` shows every step of a run, both for the
