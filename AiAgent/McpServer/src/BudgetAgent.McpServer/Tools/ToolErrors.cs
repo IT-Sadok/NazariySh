@@ -11,7 +11,7 @@ public static class ToolErrors
 
     public static McpException Invalid(string message) => Create("INVALID_ARGUMENT", message, retryable: false);
 
-    public static McpException Unauthenticated() => Create("UNAUTHENTICATED", "No caller identity (X-User-Id header) was supplied.", retryable: false);
+    public static McpException Unauthenticated() => Create("UNAUTHENTICATED", "No authenticated caller (bearer token) was supplied.", retryable: false);
 
     public static McpException Upstream(string message) => Create("UPSTREAM_UNAVAILABLE", message, retryable: true);
 

@@ -9,8 +9,8 @@ internal sealed class UserClientConfiguration : IEntityTypeConfiguration<UserCli
     public void Configure(EntityTypeBuilder<UserClient> builder)
     {
         builder.HasKey(u => new { u.UserId, u.ClientId });
-        builder.Property(u => u.UserId).HasMaxLength(100);
 
+        builder.HasOne<User>().WithMany().HasForeignKey(u => u.UserId).IsRequired();
         builder.HasOne<Client>().WithMany().HasForeignKey(u => u.ClientId).IsRequired();
     }
 }

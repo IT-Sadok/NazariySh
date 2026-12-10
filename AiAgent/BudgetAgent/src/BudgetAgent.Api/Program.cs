@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using BudgetAgent.Api.ExceptionHandling;
 using BudgetAgent.Api.Services;
 using BudgetAgent.Application.Common;
+using CompanyManagement.Common.Auth;
 using BudgetAgent.Application;
 using BudgetAgent.Infrastructure;
 
@@ -9,6 +10,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IUserContext, UserContext>();
+builder.Services.AddSingleton<IAccessTokenProvider, AccessTokenProvider>();
+
+builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddAuthorization();
 
 builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -30,6 +35,9 @@ var app = builder.Build();
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapOpenApi();
 app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "Budget Agent API"));

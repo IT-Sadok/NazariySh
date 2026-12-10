@@ -2,7 +2,7 @@ namespace CompanyManagement.Application.Interfaces;
 
 public interface IUserContext
 {
-    string UserId { get; }
+    Guid UserId { get; }
 
     bool HasAllClientsAccess { get; }
 }

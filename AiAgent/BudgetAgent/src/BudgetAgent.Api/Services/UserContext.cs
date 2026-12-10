@@ -1,5 +1,5 @@
-using BudgetAgent.Api.DTOs;
 using BudgetAgent.Application.Common;
+using CompanyManagement.Common.Auth;
 using CompanyManagement.Common.Exceptions;
 
 namespace BudgetAgent.Api.Services;
@@ -10,11 +10,10 @@ public class UserContext(IHttpContextAccessor httpContextAccessor) : IUserContex
     {
         get
         {
-            var value = httpContextAccessor.HttpContext?.Request.Headers[RequestHeaders.UserId].ToString();
+            var id = httpContextAccessor.HttpContext?.User.GetUserIdOrDefault()
+                ?? throw new UnauthorizedException("No authenticated user.");
 
-            return string.IsNullOrWhiteSpace(value)
-                ? throw new UnauthorizedException($"The {RequestHeaders.UserId} header is required.")
-                : value;
+            return id.ToString();
         }
     }
 }

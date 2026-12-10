@@ -2,7 +2,7 @@ namespace CompanyManagement.Domain.Entities;
 
 public class UserClient
 {
-    public string UserId { get; set; } = null!;
+    public Guid UserId { get; set; }
 
     public int ClientId { get; set; }
 }

@@ -1,9 +1,10 @@
 using CompanyManagement.Domain.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace CompanyManagement.Infrastructure.Data;
 
-public class CompanyDbContext : DbContext
+public class CompanyDbContext : IdentityDbContext<User, Role, Guid>
 {
     public CompanyDbContext()
     {
@@ -36,8 +37,12 @@ public class CompanyDbContext : DbContext
 
     public DbSet<UserClient> UserClients { get; set; }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(CompanyDbContext).Assembly);
+        base.OnModelCreating(builder);
+
+        builder.ApplyConfigurationsFromAssembly(typeof(CompanyDbContext).Assembly);
     }
 }

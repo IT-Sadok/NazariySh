@@ -2,11 +2,13 @@ using Anthropic;
 using BudgetAgent.Application.Agent;
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
+using BudgetAgent.Application.Common;
 using BudgetAgent.Application.Execution;
 using BudgetAgent.Application.Notifications;
 using BudgetAgent.Application.Options;
 using BudgetAgent.Application.Proposals;
 using BudgetAgent.Infrastructure.Audit;
+using BudgetAgent.Infrastructure.Auth;
 using BudgetAgent.Infrastructure.CompanyApi;
 using BudgetAgent.Infrastructure.Http;
 using BudgetAgent.Infrastructure.Llm;
@@ -29,6 +31,7 @@ public static class DependencyInjection
         services.Configure<AnthropicOptions>(configuration.GetSection(AnthropicOptions.SectionName));
         services.Configure<ServicesOptions>(configuration.GetSection(ServicesOptions.SectionName));
         services.Configure<AuditOptions>(configuration.GetSection(AuditOptions.SectionName));
+        services.Configure<SystemAgentOptions>(configuration.GetSection(SystemAgentOptions.SectionName));
 
         services
             .AddChatClient(CreateAnthropicClient)
@@ -44,11 +47,10 @@ public static class DependencyInjection
         services.AddSingleton<IAgentToolbox, McpToolbox>();
         services.AddSingleton<IBudgetDataReader, McpBudgetDataReader>();
 
-        services.AddHttpClient(HttpClientNames.CompanyApi, (sp, client) =>
-        {
-            var baseUrl = sp.GetRequiredService<IOptions<ServicesOptions>>().Value.CompanyApi;
-            client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/api/");
-        });
+        services.AddTransient<BearerTokenHandler>();
+        services.AddHttpClient(HttpClientNames.CompanyApi, ConfigureCompanyApiClient).AddHttpMessageHandler<BearerTokenHandler>();
+        services.AddHttpClient(HttpClientNames.CompanyAuth, ConfigureCompanyApiClient);
+        services.AddSingleton<ISystemTokenProvider, SystemTokenProvider>();
         services.AddSingleton<ICompanyOrderGateway, CompanyApiOrderGateway>();
 
         services.AddSingleton<ITimeProvider, SystemTimeProvider>();
@@ -57,6 +59,12 @@ public static class DependencyInjection
         services.AddSingleton<IProposalStore, InMemoryProposalStore>();
 
         return services;
+    }
+
+    private static void ConfigureCompanyApiClient(IServiceProvider serviceProvider, HttpClient client)
+    {
+        var baseUrl = serviceProvider.GetRequiredService<IOptions<ServicesOptions>>().Value.CompanyApi;
+        client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/api/");
     }
 
     private static IChatClient CreateAnthropicClient(IServiceProvider serviceProvider)

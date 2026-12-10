@@ -1,10 +1,12 @@
 using CompanyManagement.Application.DTOs.PurchaseOrders;
 using CompanyManagement.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CompanyManagement.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/purchase-orders")]
 public class PurchaseOrdersController(IPurchaseOrderService purchaseOrderService) : ControllerBase
 {

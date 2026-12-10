@@ -1,7 +1,7 @@
 using BudgetAgent.McpServer.CompanyApi;
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.Tools;
-using CompanyManagement.Common.Identity;
+using CompanyManagement.Common.Auth;
 
 namespace BudgetAgent.McpServer.Services;
 
@@ -9,17 +9,11 @@ public class UserContext(IHttpContextAccessor httpContextAccessor, ICompanyApiCl
 {
     private IReadOnlySet<int>? _brands;
 
-    public string UserId
-    {
-        get
-        {
-            var value = httpContextAccessor.HttpContext?.Request.Headers[UserHeader.Name].ToString();
-            return string.IsNullOrWhiteSpace(value) ? throw ToolErrors.Unauthenticated() : value;
-        }
-    }
+    public Guid UserId =>
+        httpContextAccessor.HttpContext?.User.GetUserIdOrDefault() ?? throw ToolErrors.Unauthenticated();
 
     public async Task<IReadOnlySet<int>> GetAccessibleBrandsAsync(CancellationToken ct) =>
-        _brands ??= await companyApi.GetUserBrandsAsync(UserId, ct);
+        _brands ??= await companyApi.GetUserBrandsAsync(ct);
 
     public async Task EnsureBrandAccessAsync(int brandId, CancellationToken ct)
     {

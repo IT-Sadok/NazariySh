@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using BudgetAgent.McpServer.CompanyApi.Models;
-using CompanyManagement.Common.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Primitives;
 
@@ -131,15 +130,9 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
         return GetOrNullAsync<PlacementModel>($"placements/{placementId}", ct);
     }
 
-    public async Task<IReadOnlySet<int>> GetUserBrandsAsync(string userId, CancellationToken ct)
+    public async Task<IReadOnlySet<int>> GetUserBrandsAsync(CancellationToken ct)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "users/me/brands");
-        request.Headers.Add(UserHeader.Name, userId);
-
-        using var response = await httpClient.SendAsync(request, ct);
-        response.EnsureSuccessStatusCode();
-
-        var brandIds = await response.Content.ReadFromJsonAsync<List<int>>(ct) ?? [];
+        var brandIds = await GetListAsync<int>("users/me/brands", ct);
         return brandIds.ToHashSet();
     }
 

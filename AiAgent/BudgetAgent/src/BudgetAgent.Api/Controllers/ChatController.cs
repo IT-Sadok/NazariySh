@@ -1,15 +1,15 @@
 using BudgetAgent.Api.DTOs;
-using BudgetAgent.Api.Filters;
 using BudgetAgent.Application.Agent;
 using BudgetAgent.Application.Common;
 using BudgetAgent.Application.DTOs.Agent;
 using BudgetAgent.Domain.Proposals;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BudgetAgent.Api.Controllers;
 
 [ApiController]
-[RequireUser]
+[Authorize]
 [Route("api/[controller]")]
 public class ChatController(IAgentRunner runner, IUserContext userContext) : ControllerBase
 {

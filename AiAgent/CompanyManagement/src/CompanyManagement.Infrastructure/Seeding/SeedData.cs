@@ -33,7 +33,6 @@ internal sealed class SeedData
     public List<Campaign> Campaigns { get; init; } = [];
     public List<DeliveryRecord> Deliveries { get; init; } = [];
     public List<Invoice> Invoices { get; init; } = [];
-    public List<UserClient> UserClients { get; init; } = [];
 
     public static SeedData Create(DateTimeOffset now)
     {
@@ -159,13 +158,6 @@ internal sealed class SeedData
             invoices.AddRange(CreateInvoices(s.BrandId, poId, s.Currency, start, today, s.InvoiceFactor, brandDeliveries));
         }
 
-        var userClients = new List<UserClient>
-        {
-            new() { UserId = "planner-1", ClientId = HealthCo },
-            new() { UserId = "planner-1", ClientId = NovaMed },
-            new() { UserId = "planner-2", ClientId = NovaMed },
-        };
-
         return new SeedData
         {
             Clients = clients,
@@ -175,8 +167,7 @@ internal sealed class SeedData
             Placements = placements,
             Campaigns = campaigns,
             Deliveries = deliveries,
-            Invoices = invoices,
-            UserClients = userClients
+            Invoices = invoices
         };
     }
 

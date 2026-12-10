@@ -1,24 +1,34 @@
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Common.Time;
+using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CompanyManagement.Infrastructure.Seeding;
 
-internal sealed class DatabaseSeeder(CompanyDbContext db, ITimeProvider clock) : IDatabaseSeeder
+internal sealed class DatabaseSeeder(
+    CompanyDbContext db,
+    ITimeProvider clock,
+    UserManager<User> userManager,
+    RoleManager<Role> roleManager) : IDatabaseSeeder
 {
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         await db.Database.MigrateAsync(cancellationToken);
 
-        if (await db.Clients.AnyAsync(cancellationToken))
+        if (!await db.Clients.AnyAsync(cancellationToken))
         {
+            await SeedAsync(cancellationToken);
             return;
         }
 
-        await SeedAsync(cancellationToken);
+        if (!await db.Users.AnyAsync(cancellationToken))
+        {
+            await SeedIdentityAsync(cancellationToken);
+        }
     }
 
     public async Task ResetAsync(CancellationToken cancellationToken)
@@ -49,15 +59,52 @@ internal sealed class DatabaseSeeder(CompanyDbContext db, ITimeProvider clock) :
         db.Campaigns.AddRange(data.Campaigns);
         db.Deliveries.AddRange(data.Deliveries);
         db.Invoices.AddRange(data.Invoices);
-        db.UserClients.AddRange(data.UserClients);
 
         await db.SaveChangesAsync(cancellationToken);
         db.ChangeTracker.Clear();
 
         await SyncIdentitySequencesAsync(cancellationToken);
+        await SeedIdentityAsync(cancellationToken);
     }
 
-    // Rows seeded with explicit ids do not advance Postgres identity sequences, so the next generated id would collide.
+    private async Task SeedIdentityAsync(CancellationToken cancellationToken)
+    {
+        foreach (var role in SeedUsers.Roles)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                EnsureSucceeded(await roleManager.CreateAsync(new Role { Id = Guid.NewGuid(), Name = role }));
+            }
+        }
+
+        foreach (var seed in SeedUsers.All)
+        {
+            var user = new User
+            {
+                Id = seed.Id,
+                UserName = seed.Email,
+                DisplayName = seed.Name,
+                Email = seed.Email,
+                EmailConfirmed = true
+            };
+
+            EnsureSucceeded(await userManager.CreateAsync(user, seed.Password));
+            EnsureSucceeded(await userManager.AddToRoleAsync(user, seed.Role));
+
+            db.UserClients.AddRange(seed.ClientIds.Select(clientId => new UserClient { UserId = seed.Id, ClientId = clientId }));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static void EnsureSucceeded(IdentityResult result)
+    {
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException("Identity seeding failed: " + string.Join(", ", result.Errors.Select(e => e.Description)));
+        }
+    }
+
     private async Task SyncIdentitySequencesAsync(CancellationToken cancellationToken)
     {
         var sqlHelper = db.GetService<ISqlGenerationHelper>();

@@ -1,6 +1,9 @@
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
+using CompanyManagement.Common.Auth;
 using CompanyManagement.Common.Time;
+using CompanyManagement.Domain.Entities;
+using CompanyManagement.Infrastructure.Services;
 using CompanyManagement.Infrastructure.Data;
 using CompanyManagement.Infrastructure.Repositories;
 using CompanyManagement.Infrastructure.Seeding;
@@ -30,10 +33,30 @@ public static class DependencyInjection
         services.AddScoped<ISupplierRepository, SupplierRepository>();
         services.AddScoped<IPlacementRepository, PlacementRepository>();
         services.AddScoped<IUserClientRepository, UserClientRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IExecutedOrderRepository, ExecutedOrderRepository>();
 
         services.AddSingleton<IOrderExecutionLock, OrderExecutionLock>();
         services.AddScoped<IDatabaseSeeder, DatabaseSeeder>();
+
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.AddScoped<ITokenProvider, JwtTokenProvider>();
+
+        services
+            .AddIdentityCore<User>(options =>
+            {
+                options.Password.RequireDigit = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+                options.User.RequireUniqueEmail = true;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.AllowedForNewUsers = true;
+            })
+            .AddRoles<Role>()
+            .AddEntityFrameworkStores<CompanyDbContext>();
 
         return services;
     }
