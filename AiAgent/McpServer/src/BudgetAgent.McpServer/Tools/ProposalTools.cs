@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using BudgetAgent.McpServer.Enums;
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.Models;
 using BudgetAgent.McpServer.Tools.Models;

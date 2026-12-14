@@ -1,3 +1,4 @@
+using BudgetAgent.McpServer.Enums;
 using BudgetAgent.McpServer.Metrics.Models;
 using BudgetAgent.McpServer.Models;
 using BudgetAgent.McpServer.Options;

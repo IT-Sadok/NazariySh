@@ -1,8 +1,5 @@
-using System.Text.Json.Serialization;
-
 namespace BudgetAgent.Application.Audit;
 
-[JsonConverter(typeof(JsonStringEnumConverter<AuditEventType>))]
 public enum AuditEventType
 {
     RunStarted,

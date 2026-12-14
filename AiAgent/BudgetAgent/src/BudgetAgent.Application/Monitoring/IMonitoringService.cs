@@ -5,7 +5,7 @@ namespace BudgetAgent.Application.Monitoring;
 
 public interface IMonitoringService
 {
-    Task<IReadOnlyList<Notification>> GetNotificationsAsync(int? brandId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<NotificationResponse>> GetNotificationsAsync(int? brandId, CancellationToken cancellationToken);
 
     IReadOnlyList<AuditEvent> GetRun(string runId);
 

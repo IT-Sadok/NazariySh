@@ -1,11 +1,13 @@
+using BudgetAgent.Domain.Enums;
+
 namespace BudgetAgent.Application.Models.Notifications;
 
-public record Notification(
-    string Id,
+public record NotificationResponse(
+    int Id,
     DateTimeOffset At,
-    string Severity,
+    NotificationSeverity Severity,
     int BrandId,
     string Title,
     string Message,
-    string? ProposalId,
+    int? ProposalId,
     string? RunId);

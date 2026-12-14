@@ -3,7 +3,7 @@ using BudgetAgent.Domain.Enums;
 namespace BudgetAgent.Application.Models.Proposals;
 
 public record ProposalView(
-    string Id,
+    int Id,
     ActionType Type,
     int BrandId,
     int PoId,

@@ -1,7 +1,9 @@
+using CompanyManagement.Domain.Enums;
+
 namespace CompanyManagement.Application.Models.Orders;
 
 public record OrderDraft(
-    string Kind,
+    OrderKind Kind,
     int BrandId,
     int? CampaignId,
     int? PlacementId,

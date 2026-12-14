@@ -6,13 +6,13 @@ public interface IProposalService
 {
     Task<ProposalView> SubmitAsync(SubmitProposalRequest request, CancellationToken cancellationToken);
 
-    Task<ProposalView> AcceptAsync(string proposalId, CancellationToken cancellationToken);
+    Task<ProposalView> AcceptAsync(int proposalId, CancellationToken cancellationToken);
 
-    Task<ProposalView> RejectAsync(string proposalId, string? reason, CancellationToken cancellationToken);
+    Task<ProposalView> RejectAsync(int proposalId, string? reason, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ProposalView>> GetAllAsync(ProposalsQueryRequest request, CancellationToken cancellationToken);
 
-    Task<ProposalDetailsResponse> GetAsync(string id, CancellationToken cancellationToken);
+    Task<ProposalDetailsResponse> GetAsync(int id, CancellationToken cancellationToken);
 
-    int ExpireDue();
+    Task<int> ExpireDueAsync(CancellationToken cancellationToken);
 }

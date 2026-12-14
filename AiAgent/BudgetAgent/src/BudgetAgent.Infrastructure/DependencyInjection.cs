@@ -2,18 +2,20 @@ using Anthropic;
 using BudgetAgent.Application.Agent;
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
+using BudgetAgent.Application.Common;
 using BudgetAgent.Application.Execution;
-using BudgetAgent.Application.Notifications;
 using BudgetAgent.Application.Options;
-using BudgetAgent.Application.Proposals;
+using BudgetAgent.Application.Repositories;
 using BudgetAgent.Infrastructure.Audit;
 using BudgetAgent.Infrastructure.CompanyApi;
 using BudgetAgent.Infrastructure.Http;
 using BudgetAgent.Infrastructure.Llm;
 using BudgetAgent.Infrastructure.Mcp;
 using BudgetAgent.Infrastructure.Options;
-using BudgetAgent.Infrastructure.Persistence;
+using BudgetAgent.Infrastructure.Data;
+using BudgetAgent.Infrastructure.Repositories;
 using CompanyManagement.Common.Time;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +28,14 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddDbContext<BudgetAgentDbContext>(options =>
+        {
+            var connectionString = configuration.GetConnectionString("BudgetAgent")
+                ?? throw new InvalidOperationException("ConnectionStrings:BudgetAgent is not configured.");
+
+            options.UseNpgsql(connectionString);
+        });
+
         services.Configure<AnthropicOptions>(configuration.GetSection(AnthropicOptions.SectionName));
         services.Configure<ServicesOptions>(configuration.GetSection(ServicesOptions.SectionName));
         services.Configure<AuditOptions>(configuration.GetSection(AuditOptions.SectionName));
@@ -44,17 +54,19 @@ public static class DependencyInjection
         services.AddSingleton<IAgentToolbox, McpToolbox>();
         services.AddSingleton<IBudgetDataReader, McpBudgetDataReader>();
 
-        services.AddHttpClient(HttpClientNames.CompanyApi, (sp, client) =>
+        services.AddHttpClient<ICompanyOrderGateway, CompanyApiOrderGateway>((sp, client) =>
         {
             var baseUrl = sp.GetRequiredService<IOptions<ServicesOptions>>().Value.CompanyApi;
             client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/api/");
         });
-        services.AddSingleton<ICompanyOrderGateway, CompanyApiOrderGateway>();
 
         services.AddSingleton<ITimeProvider, SystemTimeProvider>();
         services.AddSingleton<IAuditLog, AuditLog>();
-        services.AddSingleton<INotificationStore, InMemoryNotificationStore>();
-        services.AddSingleton<IProposalStore, InMemoryProposalStore>();
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IProposalRepository, ProposalRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
 
         return services;
     }

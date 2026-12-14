@@ -15,7 +15,7 @@ It needs two other services from this repository:
 ## Configure
 
 1. **Requirements:** .NET 10 SDK, PostgreSQL on `localhost:5432` (user `postgres`, password `postgres`; the
-   `company_management` database is created on first start), and a trusted HTTPS dev certificate
+   `company_management` and `budget_agent_db` databases are created on first start), and a trusted HTTPS dev certificate
    (`dotnet dev-certs https --trust`).
 2. **Anthropic API key** (create one at https://platform.claude.com, API keys). From the `AiAgent` folder:
 
@@ -96,7 +96,7 @@ action is not reversible (BuyPlacements) or not enabled for automatic execution:
 ## Good to know
 
 - **Reset before testing:** `POST https://localhost:7100/api/mock/reset` restores the seed data. Seed dates are relative to
-  when it was seeded, so data older than 24 hours counts as stale. Restart BudgetAgent as well, because proposals,
-  notifications and audit are kept in memory.
+  when it was seeded, so data older than 24 hours counts as stale. Proposals and notifications are stored in
+  `budget_agent_db`; drop that database too if you want a clean slate. The audit trail is still kept in memory.
 - **Cost:** each chat is a real model run with several tool calls, billed to your Anthropic account.
 - **Answers vary:** the model chooses the wording and the amount, so check the proposal and the decision, not exact text.

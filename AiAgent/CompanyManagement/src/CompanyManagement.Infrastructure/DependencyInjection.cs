@@ -14,10 +14,13 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("CompanyManagement")
-            ?? throw new InvalidOperationException("ConnectionStrings:CompanyManagement is not configured.");
+        services.AddDbContext<CompanyDbContext>(options =>
+        {
+            var connectionString = configuration.GetConnectionString("CompanyManagement")
+                ?? throw new InvalidOperationException("ConnectionStrings:CompanyManagement is not configured.");
 
-        services.AddDbContext<CompanyDbContext>(options => options.UseNpgsql(connectionString));
+            options.UseNpgsql(connectionString);
+        });
 
         services.AddSingleton<ITimeProvider, SystemTimeProvider>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -32,7 +35,6 @@ public static class DependencyInjection
         services.AddScoped<IUserClientRepository, UserClientRepository>();
         services.AddScoped<IExecutedOrderRepository, ExecutedOrderRepository>();
 
-        services.AddSingleton<IOrderExecutionLock, OrderExecutionLock>();
         services.AddScoped<IDatabaseSeeder, DatabaseSeeder>();
 
         return services;

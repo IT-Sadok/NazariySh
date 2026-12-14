@@ -1,7 +1,6 @@
 using BudgetAgent.Api.Models;
 using BudgetAgent.Api.Filters;
 using BudgetAgent.Application.Models.Audit;
-using BudgetAgent.Application.Models.Notifications;
 using BudgetAgent.Application.Monitoring;
 using BudgetAgent.Application.Policy;
 using BudgetAgent.Domain.Options;

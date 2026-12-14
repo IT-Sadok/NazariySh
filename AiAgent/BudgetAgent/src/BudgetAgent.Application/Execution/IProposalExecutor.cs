@@ -1,8 +1,8 @@
-using BudgetAgent.Domain.Proposals;
+using BudgetAgent.Domain.Entities;
 
 namespace BudgetAgent.Application.Execution;
 
 public interface IProposalExecutor
 {
-    Task ExecuteAsync(Proposal proposal, string actor);
+    Task<Proposal> ExecuteAsync(Proposal proposal, string actor);
 }

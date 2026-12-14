@@ -1,4 +1,4 @@
-using BudgetAgent.Domain.Proposals;
+using BudgetAgent.Domain.Enums;
 
 namespace BudgetAgent.Application.Proposals;
 

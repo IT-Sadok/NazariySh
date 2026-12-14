@@ -1,6 +1,6 @@
 using BudgetAgent.Api.Models;
 using BudgetAgent.Application.Models.Agent;
-using BudgetAgent.Domain.Proposals;
+using BudgetAgent.Domain.Enums;
 
 namespace BudgetAgent.Api.Mapping;
 

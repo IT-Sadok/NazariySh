@@ -12,4 +12,6 @@ public interface IExecutedOrderRepository : IRepository<ExecutedOrder>
     Task<IReadOnlyList<ExecutedOrder>> GetPlacementOrdersByCampaignAsync(int campaignId, CancellationToken cancellationToken);
 
     void Add(ExecutedOrder order);
+
+    Task LockForExecutionAsync(CancellationToken cancellationToken);
 }

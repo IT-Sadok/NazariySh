@@ -1,8 +1,10 @@
+using CompanyManagement.Domain.Enums;
+
 namespace CompanyManagement.Domain.Entities;
 
 public class ExecutedOrder : BaseEntity
 {
-    public string Kind { get; set; } = null!;
+    public OrderKind Kind { get; set; }
 
     public int BrandId { get; set; }
 

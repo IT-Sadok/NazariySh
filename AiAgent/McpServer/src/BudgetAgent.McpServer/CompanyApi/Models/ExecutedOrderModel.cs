@@ -1,8 +1,10 @@
+using BudgetAgent.McpServer.Enums;
+
 namespace BudgetAgent.McpServer.CompanyApi.Models;
 
 public record ExecutedOrderModel(
     int Id,
-    string Kind,
+    OrderKind Kind,
     int BrandId,
     int? CampaignId,
     int? PlacementId,

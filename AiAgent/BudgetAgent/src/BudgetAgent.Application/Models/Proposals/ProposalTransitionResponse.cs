@@ -1,8 +1,8 @@
 using BudgetAgent.Domain.Enums;
 
-namespace BudgetAgent.Domain.Proposals;
+namespace BudgetAgent.Application.Models.Proposals;
 
-public record ProposalTransition(
+public record ProposalTransitionResponse(
     ProposalStatus From,
     ProposalStatus To,
     DateTimeOffset At,

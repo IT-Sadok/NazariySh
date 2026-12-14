@@ -20,19 +20,19 @@ public class ProposalsController(IProposalService proposalService) : ControllerB
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetAsync(string id, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAsync(int id, CancellationToken cancellationToken)
     {
         return Ok(await proposalService.GetAsync(id, cancellationToken));
     }
 
     [HttpPost("{id}/accept")]
-    public async Task<IActionResult> AcceptAsync(string id, CancellationToken cancellationToken)
+    public async Task<IActionResult> AcceptAsync(int id, CancellationToken cancellationToken)
     {
         return Ok(await proposalService.AcceptAsync(id, cancellationToken));
     }
 
     [HttpPost("{id}/reject")]
-    public async Task<IActionResult> RejectAsync(string id, RejectRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> RejectAsync(int id, RejectRequest request, CancellationToken cancellationToken)
     {
         return Ok(await proposalService.RejectAsync(id, request.Reason, cancellationToken));
     }

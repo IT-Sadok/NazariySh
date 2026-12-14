@@ -9,7 +9,7 @@ internal sealed class ExecutedOrderConfiguration : IEntityTypeConfiguration<Exec
     public void Configure(EntityTypeBuilder<ExecutedOrder> builder)
     {
         builder.HasKey(o => o.Id);
-        builder.Property(o => o.Kind).IsRequired().HasMaxLength(50);
+        builder.Property(o => o.Kind).HasConversion<string>().HasMaxLength(50);
         builder.Property(o => o.Amount).HasPrecision(18, 2);
         builder.Property(o => o.Currency).IsRequired().HasMaxLength(3);
         builder.Property(o => o.IdempotencyKey).IsRequired().HasMaxLength(200);

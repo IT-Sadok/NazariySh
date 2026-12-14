@@ -1,3 +1,5 @@
+using BudgetAgent.McpServer.Enums;
+
 namespace BudgetAgent.McpServer.Models;
 
 public record ProposeActionRequest(

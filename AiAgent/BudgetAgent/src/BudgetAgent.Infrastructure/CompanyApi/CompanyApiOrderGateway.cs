@@ -3,12 +3,11 @@ using System.Net.Http.Json;
 using BudgetAgent.Application.Models.Execution;
 using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Application.Execution;
-using BudgetAgent.Infrastructure.Http;
 using CompanyManagement.Common.Exceptions;
 
 namespace BudgetAgent.Infrastructure.CompanyApi;
 
-internal sealed class CompanyApiOrderGateway(IHttpClientFactory httpClientFactory) : ICompanyOrderGateway
+public class CompanyApiOrderGateway(HttpClient httpClient) : ICompanyOrderGateway
 {
     public Task<PlacedOrder> IncreaseCampaignBudgetAsync(
         IncreaseBudgetRequest request,
@@ -41,7 +40,7 @@ internal sealed class CompanyApiOrderGateway(IHttpClientFactory httpClientFactor
 
         try
         {
-            using var response = await httpClientFactory.CreateClient(HttpClientNames.CompanyApi).SendAsync(request, cancellationToken);
+            using var response = await httpClient.SendAsync(request, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
                 var detail = await response.Content.ReadAsStringAsync(cancellationToken);

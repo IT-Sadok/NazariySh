@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using BudgetAgent.McpServer.CompanyApi.Models;
 using CompanyManagement.Common.Identity;
 using Microsoft.AspNetCore.WebUtilities;
@@ -9,6 +11,11 @@ namespace BudgetAgent.McpServer.CompanyApi;
 
 public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     public Task<BrandModel?> GetBrandAsync(int brandId, CancellationToken ct)
     {
         return GetOrNullAsync<BrandModel>($"brands/{brandId}", ct);
@@ -66,7 +73,7 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
 
     public async Task<bool> HasDeliveriesAsync(int campaignId, int supplierId, CancellationToken ct)
     {
-        return await httpClient.GetFromJsonAsync<bool>($"campaigns/{campaignId}/suppliers/{supplierId}/has-deliveries", ct);
+        return await httpClient.GetFromJsonAsync<bool>($"campaigns/{campaignId}/suppliers/{supplierId}/has-deliveries", JsonOptions, ct);
     }
 
     public async Task<InvoicePageModel> GetInvoicesAsync(int brandId, InvoicesQuery query, CancellationToken ct)
@@ -82,7 +89,7 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
         };
 
         var path = QueryHelpers.AddQueryString("invoices", parameters);
-        return await httpClient.GetFromJsonAsync<InvoicePageModel>(path, ct)
+        return await httpClient.GetFromJsonAsync<InvoicePageModel>(path, JsonOptions, ct)
             ?? throw new InvalidOperationException("The Company API returned an empty invoice page.");
     }
 
@@ -139,13 +146,13 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
         using var response = await httpClient.SendAsync(request, ct);
         response.EnsureSuccessStatusCode();
 
-        var brandIds = await response.Content.ReadFromJsonAsync<List<int>>(ct) ?? [];
+        var brandIds = await response.Content.ReadFromJsonAsync<List<int>>(JsonOptions, ct) ?? [];
         return brandIds.ToHashSet();
     }
 
     private async Task<List<T>> GetListAsync<T>(string path, CancellationToken ct)
     {
-        return await httpClient.GetFromJsonAsync<List<T>>(path, ct) ?? [];
+        return await httpClient.GetFromJsonAsync<List<T>>(path, JsonOptions, ct) ?? [];
     }
 
     private async Task<T?> GetOrNullAsync<T>(string path, CancellationToken ct)
@@ -158,6 +165,6 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
         }
 
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<T>(ct);
+        return await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct);
     }
 }

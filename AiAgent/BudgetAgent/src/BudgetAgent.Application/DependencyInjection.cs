@@ -27,15 +27,15 @@ public static class DependencyInjection
         services.AddSingleton<INumberGroundingValidator, NumberGroundingValidator>();
 
         services.AddSingleton<IPromptProvider, PromptProvider>();
-        services.AddSingleton<IProposalExecutor, ProposalExecutor>();
-        services.AddSingleton<IProposalService, ProposalService>();
+        services.AddScoped<IProposalExecutor, ProposalExecutor>();
+        services.AddScoped<IProposalService, ProposalService>();
         services.AddSingleton<IToolCallExtractor, ToolCallExtractor>();
         services.AddSingleton<IActionDraftParser, ActionDraftParser>();
         services.AddSingleton<IAnswerGroundingService, AnswerGroundingService>();
         services.AddSingleton<IConversationRunner, ConversationRunner>();
-        services.AddSingleton<IRunProposalHandler, RunProposalHandler>();
-        services.AddSingleton<IAgentRunner, AgentRunner>();
-        services.AddSingleton<IMonitoringService, MonitoringService>();
+        services.AddScoped<IRunProposalHandler, RunProposalHandler>();
+        services.AddScoped<IAgentRunner, AgentRunner>();
+        services.AddScoped<IMonitoringService, MonitoringService>();
 
         return services;
     }

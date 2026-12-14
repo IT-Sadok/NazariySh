@@ -1,31 +1,31 @@
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
 using BudgetAgent.Application.Common;
-using BudgetAgent.Application.Mapping;
-using BudgetAgent.Application.Models.Notifications;
-using BudgetAgent.Application.Models.Proposals;
-using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Application.Execution;
-using BudgetAgent.Application.Notifications;
+using BudgetAgent.Application.Mapping;
+using BudgetAgent.Application.Models.Proposals;
 using BudgetAgent.Application.Policy;
+using BudgetAgent.Application.Repositories;
 using BudgetAgent.Domain.Enums;
 using BudgetAgent.Domain.Models;
 using BudgetAgent.Domain.Policy;
-using BudgetAgent.Domain.Proposals;
+using BudgetAgent.Domain.Entities;
 using CompanyManagement.Common.Exceptions;
 using CompanyManagement.Common.Time;
+using Microsoft.EntityFrameworkCore;
 
 namespace BudgetAgent.Application.Proposals;
 
 public class ProposalService(
-    IProposalStore store,
+    IProposalRepository proposals,
+    IUnitOfWork unitOfWork,
     IBudgetDataReader dataReader,
     IPolicyState policyState,
     IProposalExecutor executor,
     IBaselineRecommender baselineRecommender,
     IConfidenceCalculator confidenceCalculator,
     IPolicyEngine policyEngine,
-    INotificationStore notifications,
+    INotificationRepository notifications,
     IAuditLog audit,
     ITimeProvider clock,
     IUserContext userContext) : IProposalService
@@ -38,17 +38,15 @@ public class ProposalService(
         ArgumentNullException.ThrowIfNull(draft);
 
         // Expired approvals are otherwise still active and would absorb the new proposal as a duplicate.
-        ExpireDue();
+        await ExpireDueAsync(cancellationToken);
 
         var now = clock.UtcNow;
         var action = ActionCatalog.ToProposedAction(draft, evidenceRefs, now);
         var policy = policyState.Current;
         var snapshot = await dataReader.GetSnapshotAsync(action.BrandId, SystemUser.Id, cancellationToken);
         var baseline = baselineRecommender.Recommend(snapshot);
-        var confidence = confidenceCalculator.Compute(
-            new ConfidenceInput(action, snapshot, baseline.Type, store.GetHistory(action.BrandId, action.Type)),
-            policy,
-            now);
+        var history = await proposals.GetDecisionHistoryAsync(action.BrandId, action.Type, cancellationToken);
+        var confidence = confidenceCalculator.Compute(new ConfidenceInput(action, snapshot, baseline.Type, history), policy, now);
 
         var evaluation = policyEngine.Evaluate(new PolicyInput(action, snapshot, confidence.Score), policy, now);
         if (forceNotifyReason is not null)
@@ -56,21 +54,47 @@ public class ProposalService(
             evaluation = evaluation with { Decision = PolicyDecision.NotifyOnly, Rule = 0, Reason = forceNotifyReason };
         }
 
-        var proposal = new Proposal(
-            $"prp-{Guid.NewGuid():N}"[..16],
-            action,
-            context.RunId,
-            context.UserId,
-            context.Trigger,
-            now,
-            snapshot,
-            baseline.Type,
-            confidence,
-            evaluation);
-
-        if (!store.TryAdd(proposal))
+        var proposal = new Proposal
         {
-            var duplicate = store.FindActive(action.IdempotencyKey)
+            IdempotencyKey = action.IdempotencyKey,
+            DraftId = action.DraftId,
+            ActionType = action.Type,
+            BrandId = action.BrandId,
+            PoId = action.PoId,
+            CampaignId = action.CampaignId,
+            PlacementId = action.PlacementId,
+            FromSupplierId = action.FromSupplierId,
+            ToSupplierId = action.ToSupplierId,
+            Amount = action.Amount,
+            Currency = action.Currency,
+            Rationale = action.Rationale,
+            EvidenceRefs = [.. action.EvidenceRefs],
+            Reversible = action.Reversible,
+            ExpiresAt = action.ExpiresAt,
+            RunId = context.RunId,
+            RequestedBy = context.UserId,
+            Trigger = context.Trigger,
+            CreatedAt = now,
+            PolicyDecision = evaluation.Decision,
+            PolicyRule = evaluation.Rule,
+            PolicyReason = evaluation.Reason,
+            PolicyVersion = evaluation.PolicyVersion,
+            ConfidenceScore = confidence.Score,
+            Evaluation = evaluation.ToEntity(),
+            Confidence = confidence.ToEntity(baseline.Type),
+            Snapshot = snapshot.ToEntity()
+        };
+
+        // Decided before the insert, so a proposal is never stored as Proposed, an active status nothing would ever move it out of.
+        var status = ProposalLifecycle.StatusFor(evaluation.Decision);
+        proposal.TransitionTo(new ProposalTransitionRequest(status, ProposalActors.PolicyEngine, evaluation.Reason, now));
+
+        // Checked first because notify-only and policy-rejected proposals are inserted with a status the unique index ignores.
+        var open = await proposals.FindActiveAsync(action.IdempotencyKey, cancellationToken);
+        if (open is not null || !await proposals.TryAddAsync(proposal, cancellationToken))
+        {
+            var duplicate = open
+                ?? await proposals.FindActiveAsync(action.IdempotencyKey, cancellationToken)
                 ?? throw new ConflictException($"The proposal already open for '{action.IdempotencyKey}' was resolved a moment ago; submit the action again.");
 
             audit.Write(context.RunId, AuditEventType.ProposalDeduplicated, new { existingProposalId = duplicate.Id, action.IdempotencyKey });
@@ -87,138 +111,180 @@ public class ProposalService(
             snapshotAsOf = snapshot.AsOf
         });
 
-        var status = ProposalLifecycle.StatusFor(evaluation.Decision);
-        store.Transition(proposal, new ProposalTransitionRequest(status, ProposalActors.PolicyEngine, evaluation.Reason, now));
+        if (proposal.Status == ProposalStatus.AutoApproved)
+        {
+            var executed = await executor.ExecuteAsync(proposal, ProposalActors.PolicyEngine);
+            return executed.ToView();
+        }
 
-        await DispatchAsync(proposal, context);
+        await NotifyAsync(proposal);
         return proposal.ToView();
     }
 
-    public async Task<ProposalView> AcceptAsync(string proposalId, CancellationToken cancellationToken)
+    public async Task<ProposalView> AcceptAsync(int proposalId, CancellationToken cancellationToken)
     {
         var userId = userContext.UserId;
-        var proposal = store.Get(proposalId);
-        await EnsureAccessAsync(proposal, userId, cancellationToken);
-        ExpireIfDue(proposal);
+        var proposal = await GetAccessibleAsync(proposalId, userId, cancellationToken);
+        await EnsureNotExpiredAsync(proposal, cancellationToken);
 
-        store.Transition(proposal, new ProposalTransitionRequest(ProposalStatus.Accepted, userId, "Accepted by reviewer.", clock.UtcNow));
+        proposal.TransitionTo(new ProposalTransitionRequest(ProposalStatus.Accepted, userId, "Accepted by reviewer.", clock.UtcNow));
+        await SaveProposalAsync(proposal, cancellationToken);
         audit.Write(proposal.RunId, AuditEventType.ProposalAccepted, new { proposalId, userId });
 
-        await executor.ExecuteAsync(proposal, userId);
-        return proposal.ToView();
+        var executed = await executor.ExecuteAsync(proposal, userId);
+        return executed.ToView();
     }
 
-    public async Task<ProposalView> RejectAsync(string proposalId, string? reason, CancellationToken cancellationToken)
+    public async Task<ProposalView> RejectAsync(int proposalId, string? reason, CancellationToken cancellationToken)
     {
         var userId = userContext.UserId;
-        var proposal = store.Get(proposalId);
-        await EnsureAccessAsync(proposal, userId, cancellationToken);
-        ExpireIfDue(proposal);
+        var proposal = await GetAccessibleAsync(proposalId, userId, cancellationToken);
+        await EnsureNotExpiredAsync(proposal, cancellationToken);
 
-        proposal.ReviewerReason = reason;
-        store.Transition(proposal, new ProposalTransitionRequest(
+        proposal.TransitionTo(new ProposalTransitionRequest(
             ProposalStatus.Rejected,
             userId,
             string.IsNullOrWhiteSpace(reason) ? "Rejected by reviewer." : reason,
             clock.UtcNow));
+        await SaveProposalAsync(proposal, cancellationToken);
         audit.Write(proposal.RunId, AuditEventType.ProposalRejected, new { proposalId, userId, reason });
+
         return proposal.ToView();
     }
 
     public async Task<IReadOnlyList<ProposalView>> GetAllAsync(ProposalsQueryRequest request, CancellationToken cancellationToken)
     {
-        ExpireDue();
+        await ExpireDueAsync(cancellationToken);
 
-        var brands = await dataReader.ListActiveBrandIdsAsync(userContext.UserId, cancellationToken);
-        return store.List(request.Status, request.BrandId)
-            .Where(p => brands.Contains(p.Action.BrandId))
-            .Select(p => p.ToView())
-            .ToList();
+        var brandIds = await dataReader.ListActiveBrandIdsAsync(userContext.UserId, cancellationToken);
+        var found = await proposals.GetAllAsync(request, brandIds, cancellationToken);
+        return found.Select(p => p.ToView()).ToList();
     }
 
-    public async Task<ProposalDetailsResponse> GetAsync(string id, CancellationToken cancellationToken)
+    public async Task<ProposalDetailsResponse> GetAsync(int id, CancellationToken cancellationToken)
     {
-        var proposal = store.Get(id);
-        await EnsureAccessAsync(proposal, userContext.UserId, cancellationToken);
+        var found = await proposals.GetDetailsAsync(id, cancellationToken);
+        var proposal = await EnsureAccessibleAsync(found, id, userContext.UserId, cancellationToken);
         return proposal.ToDetailsResponse();
     }
 
-    public int ExpireDue()
-    {
-        var count = 0;
-        foreach (var proposal in store.List(ProposalStatus.PendingApproval))
-        {
-            if (ExpireIfDue(proposal, throwIfExpired: false))
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    private bool ExpireIfDue(Proposal proposal, bool throwIfExpired = true)
+    public async Task<int> ExpireDueAsync(CancellationToken cancellationToken)
     {
         var now = clock.UtcNow;
-        if (proposal.Status != ProposalStatus.PendingApproval || proposal.Action.ExpiresAt > now)
+        var expired = await proposals.GetExpiredPendingAsync(now, cancellationToken);
+        if (expired.Count == 0)
         {
-            return false;
+            return 0;
         }
 
-        store.Transition(proposal, new ProposalTransitionRequest(ProposalStatus.Expired, ProposalActors.System, "Not reviewed before it expired.", now));
+        foreach (var proposal in expired)
+        {
+            Expire(proposal, now);
+        }
+
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another request expired or decided these proposals first; drop ours so later saves in this request do not retry it.
+            unitOfWork.DiscardChanges();
+            return 0;
+        }
+
+        return expired.Count;
+    }
+
+    private async Task<Proposal> GetAccessibleAsync(int proposalId, string userId, CancellationToken cancellationToken)
+    {
+        var proposal = await proposals.GetByIdAsync(proposalId, cancellationToken);
+        return await EnsureAccessibleAsync(proposal, proposalId, userId, cancellationToken);
+    }
+
+    private async Task<Proposal> EnsureAccessibleAsync(Proposal? proposal, int proposalId, string userId, CancellationToken cancellationToken)
+    {
+        if (proposal is null)
+        {
+            throw new NotFoundException($"Proposal '{proposalId}' was not found.");
+        }
+
+        var brandIds = await dataReader.ListActiveBrandIdsAsync(userId, cancellationToken);
+        if (!brandIds.Contains(proposal.BrandId))
+        {
+            throw new ForbiddenException($"User '{userId}' has no access to brand '{proposal.BrandId}'.");
+        }
+
+        return proposal;
+    }
+
+    private async Task EnsureNotExpiredAsync(Proposal proposal, CancellationToken cancellationToken)
+    {
+        var now = clock.UtcNow;
+        if (proposal.Status != ProposalStatus.PendingApproval || proposal.ExpiresAt > now)
+        {
+            return;
+        }
+
+        Expire(proposal, now);
+        await SaveProposalAsync(proposal, cancellationToken);
+
+        throw new ConflictException($"Proposal '{proposal.Id}' expired at {proposal.ExpiresAt:u}.");
+    }
+
+    private async Task SaveProposalAsync(Proposal proposal, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConflictException($"Proposal '{proposal.Id}' was changed by another request; reload it and try again.", ex);
+        }
+    }
+
+    private void Expire(Proposal proposal, DateTimeOffset now)
+    {
+        proposal.TransitionTo(new ProposalTransitionRequest(ProposalStatus.Expired, ProposalActors.System, "Not reviewed before it expired.", now));
         audit.Write(proposal.RunId, AuditEventType.ProposalExpired, new { proposalId = proposal.Id });
-
-        return throwIfExpired
-            ? throw new ConflictException($"Proposal '{proposal.Id}' expired at {proposal.Action.ExpiresAt:u}.")
-            : true;
     }
 
-    private async Task EnsureAccessAsync(Proposal proposal, string userId, CancellationToken cancellationToken)
+    private async Task NotifyAsync(Proposal proposal)
     {
-        var brands = await dataReader.ListActiveBrandIdsAsync(userId, cancellationToken);
-        if (!brands.Contains(proposal.Action.BrandId))
+        var notification = NotificationFor(proposal, clock.UtcNow);
+        if (notification is null)
         {
-            throw new ForbiddenException($"User '{userId}' has no access to brand '{proposal.Action.BrandId}'.");
+            return;
         }
+
+        notifications.Add(notification);
+        // The proposal is already stored, so its notification is saved even if the caller has gone away.
+        await unitOfWork.SaveChangesAsync(CancellationToken.None);
     }
 
-    private async Task DispatchAsync(Proposal proposal, RunContext context)
+    private static Notification? NotificationFor(Proposal proposal, DateTimeOffset now)
     {
-        var action = proposal.Action;
-        var summary = $"{action.Type} {action.Amount:N2} {action.Currency} for {action.BrandId}";
+        var summary = $"{proposal.ActionType} {proposal.Amount:N2} {proposal.Currency} for {proposal.BrandId}";
 
-        switch (proposal.Status)
+        return proposal.Status switch
         {
-            case ProposalStatus.AutoApproved:
-                await executor.ExecuteAsync(proposal, ProposalActors.PolicyEngine);
-                break;
-            case ProposalStatus.PendingApproval:
-                notifications.Add(new NewNotification(
-                    Severity: "Action",
-                    BrandId: action.BrandId,
-                    Title: "Approval needed",
-                    Message: $"{summary}. {proposal.Evaluation.Reason}",
-                    ProposalId: proposal.Id,
-                    RunId: context.RunId));
-                break;
-            case ProposalStatus.Notified:
-                notifications.Add(new NewNotification(
-                    Severity: "Info",
-                    BrandId: action.BrandId,
-                    Title: "Budget situation needs attention",
-                    Message: $"Suggested: {summary}. Not sent for approval: {proposal.Evaluation.Reason}",
-                    ProposalId: proposal.Id,
-                    RunId: context.RunId));
-                break;
-            case ProposalStatus.RejectedByPolicy:
-                notifications.Add(new NewNotification(
-                    Severity: "Warning",
-                    BrandId: action.BrandId,
-                    Title: "Recommendation rejected by policy",
-                    Message: $"{summary}. {proposal.Evaluation.Reason}",
-                    ProposalId: proposal.Id,
-                    RunId: context.RunId));
-                break;
-        }
+            ProposalStatus.PendingApproval => proposal.ToNotification(
+                NotificationSeverity.Action,
+                "Approval needed",
+                $"{summary}. {proposal.PolicyReason}",
+                now),
+            ProposalStatus.Notified => proposal.ToNotification(
+                NotificationSeverity.Info,
+                "Budget situation needs attention",
+                $"Suggested: {summary}. Not sent for approval: {proposal.PolicyReason}",
+                now),
+            ProposalStatus.RejectedByPolicy => proposal.ToNotification(
+                NotificationSeverity.Warning,
+                "Recommendation rejected by policy",
+                $"{summary}. {proposal.PolicyReason}",
+                now),
+            _ => null
+        };
     }
 }

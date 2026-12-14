@@ -1,8 +1,10 @@
+using CompanyManagement.Domain.Enums;
+
 namespace CompanyManagement.Application.Models.Orders;
 
 public record ExecutedOrderResponse(
     int Id,
-    string Kind,
+    OrderKind Kind,
     int BrandId,
     int? CampaignId,
     int? PlacementId,

@@ -1,3 +1,4 @@
+using BudgetAgent.McpServer.Enums;
 using BudgetAgent.McpServer.Metrics;
 using BudgetAgent.McpServer.Metrics.Models;
 using BudgetAgent.McpServer.Models;
@@ -68,7 +69,7 @@ public class SnapshotService(
     private static decimal CommittedFor(IReadOnlyList<ExecutedOrderModel> orders, IReadOnlyList<DeliveryModel> deliveries, int campaignId)
     {
         return orders
-            .Where(o => o.CampaignId == campaignId && o.Kind == "PlacementOrder" && o.PlacementId is not null)
+            .Where(o => o.CampaignId == campaignId && o.Kind == OrderKind.PlacementOrder && o.PlacementId is not null)
             .GroupBy(o => o.PlacementId!.Value)
             .Sum(placement =>
             {
