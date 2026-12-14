@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Campaigns;
+using CompanyManagement.Application.Models.Campaigns;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;

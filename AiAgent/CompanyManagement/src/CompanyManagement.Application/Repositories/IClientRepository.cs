@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Clients;
+using CompanyManagement.Application.Models.Clients;
 using CompanyManagement.Common.Pagination;
 using CompanyManagement.Domain.Entities;
 

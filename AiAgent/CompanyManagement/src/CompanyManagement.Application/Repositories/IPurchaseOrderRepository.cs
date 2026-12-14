@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.PurchaseOrders;
+using CompanyManagement.Application.Models.PurchaseOrders;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Repositories;

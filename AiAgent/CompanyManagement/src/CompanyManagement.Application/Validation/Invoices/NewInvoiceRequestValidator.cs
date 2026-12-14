@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Invoices;
+using CompanyManagement.Application.Models.Invoices;
 using FluentValidation;
 
 namespace CompanyManagement.Application.Validation.Invoices;

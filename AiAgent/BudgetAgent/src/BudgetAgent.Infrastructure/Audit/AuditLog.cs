@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Common;
-using BudgetAgent.Application.DTOs.Audit;
+using BudgetAgent.Application.Models.Audit;
 using BudgetAgent.Infrastructure.Options;
 using CompanyManagement.Common.Time;
 using Microsoft.Extensions.Logging;

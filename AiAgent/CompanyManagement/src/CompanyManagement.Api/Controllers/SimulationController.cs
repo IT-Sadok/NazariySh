@@ -1,5 +1,5 @@
-using CompanyManagement.Application.DTOs.Invoices;
-using CompanyManagement.Application.DTOs.PurchaseOrders;
+using CompanyManagement.Application.Models.Invoices;
+using CompanyManagement.Application.Models.PurchaseOrders;
 using CompanyManagement.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 

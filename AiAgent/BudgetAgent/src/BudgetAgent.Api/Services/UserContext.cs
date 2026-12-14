@@ -1,4 +1,4 @@
-using BudgetAgent.Api.DTOs;
+using BudgetAgent.Api.Models;
 using BudgetAgent.Application.Common;
 using CompanyManagement.Common.Exceptions;
 

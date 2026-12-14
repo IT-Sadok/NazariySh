@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Orders;
+using CompanyManagement.Application.Models.Orders;
 
 namespace CompanyManagement.Application.Interfaces;
 

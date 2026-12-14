@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Campaigns;
+using CompanyManagement.Application.Models.Campaigns;
 
 namespace CompanyManagement.Application.Interfaces;
 

@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Placements;
+using CompanyManagement.Application.Models.Placements;
 
 namespace CompanyManagement.Application.Interfaces;
 

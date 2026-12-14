@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Clients;
+using CompanyManagement.Application.Models.Clients;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Mapping;

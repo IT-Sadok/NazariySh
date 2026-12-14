@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Orders;
+using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;

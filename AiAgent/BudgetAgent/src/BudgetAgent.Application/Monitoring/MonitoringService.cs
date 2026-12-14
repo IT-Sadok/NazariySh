@@ -1,8 +1,8 @@
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
 using BudgetAgent.Application.Common;
-using BudgetAgent.Application.DTOs.Audit;
-using BudgetAgent.Application.DTOs.Notifications;
+using BudgetAgent.Application.Models.Audit;
+using BudgetAgent.Application.Models.Notifications;
 using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Application.Notifications;
 using CompanyManagement.Common.Exceptions;

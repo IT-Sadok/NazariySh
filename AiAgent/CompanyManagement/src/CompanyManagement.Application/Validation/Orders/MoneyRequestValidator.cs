@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs;
+using CompanyManagement.Application.Models;
 using FluentValidation;
 
 namespace CompanyManagement.Application.Validation.Orders;

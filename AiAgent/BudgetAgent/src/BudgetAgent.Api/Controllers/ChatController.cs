@@ -1,8 +1,8 @@
-using BudgetAgent.Api.DTOs;
+using BudgetAgent.Api.Models;
 using BudgetAgent.Api.Filters;
 using BudgetAgent.Application.Agent;
 using BudgetAgent.Application.Common;
-using BudgetAgent.Application.DTOs.Agent;
+using BudgetAgent.Application.Models.Agent;
 using BudgetAgent.Domain.Proposals;
 using Microsoft.AspNetCore.Mvc;
 

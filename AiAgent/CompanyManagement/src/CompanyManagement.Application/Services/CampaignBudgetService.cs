@@ -1,5 +1,5 @@
-using CompanyManagement.Application.DTOs.Campaigns;
-using CompanyManagement.Application.DTOs.Orders;
+using CompanyManagement.Application.Models.Campaigns;
+using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Application.Validation;

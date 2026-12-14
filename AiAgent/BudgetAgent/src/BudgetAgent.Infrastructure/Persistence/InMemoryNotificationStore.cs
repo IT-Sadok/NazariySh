@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using BudgetAgent.Application.DTOs.Notifications;
+using BudgetAgent.Application.Models.Notifications;
 using BudgetAgent.Application.Notifications;
 using CompanyManagement.Common.Time;
 using Microsoft.Extensions.Logging;

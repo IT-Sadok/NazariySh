@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.PurchaseOrders;
+using CompanyManagement.Application.Models.PurchaseOrders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Common.Exceptions;

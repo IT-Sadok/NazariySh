@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Invoices;
+using CompanyManagement.Application.Models.Invoices;
 
 namespace CompanyManagement.Application.Interfaces;
 

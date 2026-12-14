@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Brands;
+using CompanyManagement.Application.Models.Brands;
 
 namespace CompanyManagement.Application.Interfaces;
 

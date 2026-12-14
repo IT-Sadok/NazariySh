@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Orders;
+using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Validation;
 using CompanyManagement.Domain.Entities;

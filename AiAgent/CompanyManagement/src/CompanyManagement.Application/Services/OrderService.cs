@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Orders;
+using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;

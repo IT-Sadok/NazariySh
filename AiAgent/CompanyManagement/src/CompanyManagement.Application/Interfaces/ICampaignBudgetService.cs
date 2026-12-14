@@ -1,5 +1,5 @@
-using CompanyManagement.Application.DTOs.Campaigns;
-using CompanyManagement.Application.DTOs.Orders;
+using CompanyManagement.Application.Models.Campaigns;
+using CompanyManagement.Application.Models.Orders;
 
 namespace CompanyManagement.Application.Interfaces;
 

@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Deliveries;
+using CompanyManagement.Application.Models.Deliveries;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Repositories;

@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Deliveries;
+using CompanyManagement.Application.Models.Deliveries;
 
 namespace CompanyManagement.Application.Interfaces;
 

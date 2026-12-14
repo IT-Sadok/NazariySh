@@ -1,6 +1,6 @@
-using BudgetAgent.Api.DTOs;
+using BudgetAgent.Api.Models;
 using BudgetAgent.Api.Filters;
-using BudgetAgent.Application.DTOs.Proposals;
+using BudgetAgent.Application.Models.Proposals;
 using BudgetAgent.Application.Proposals;
 using Microsoft.AspNetCore.Mvc;
 

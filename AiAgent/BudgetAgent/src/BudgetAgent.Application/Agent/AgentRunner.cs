@@ -5,8 +5,8 @@ using BudgetAgent.Application.Agent.Models;
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
 using BudgetAgent.Application.Common;
-using BudgetAgent.Application.DTOs.Agent;
-using BudgetAgent.Application.DTOs.Proposals;
+using BudgetAgent.Application.Models.Agent;
+using BudgetAgent.Application.Models.Proposals;
 using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Application.Options;
 using BudgetAgent.Application.Proposals;
@@ -26,6 +26,7 @@ public class AgentRunner(
     IProposalService proposalService,
     IAuditLog audit,
     IOptions<AgentOptions> agentOptions,
+    IPromptProvider promptProvider,
     ITimeProvider clock,
     ILogger<AgentRunner> logger) : IAgentRunner
 {
@@ -42,7 +43,7 @@ public class AgentRunner(
         var budget = new RunTokenBudget(options.MaxTokensPerRun);
         var toolCalls = new List<ToolCallRecord>();
 
-        audit.StartRun(runId, request.UserId, new { request.UserId, request.Trigger, request.BrandId, promptVersion = AgentPrompts.Version, message = request.Message });
+        audit.StartRun(runId, request.UserId, new { request.UserId, request.Trigger, request.BrandId, promptVersion = promptProvider.Version, message = request.Message });
 
         string outcome;
         var answer = string.Empty;
@@ -64,7 +65,7 @@ public class AgentRunner(
 
             var messages = new List<ChatMessage>
             {
-                new(ChatRole.System, AgentPrompts.System(clock.UtcNow)),
+                new(ChatRole.System, promptProvider.System(clock.UtcNow)),
                 new(ChatRole.User, request.Message)
             };
 
@@ -76,7 +77,7 @@ public class AgentRunner(
                 if (!grounding.IsGrounded)
                 {
                     audit.Write(runId, "GroundingFailed", new { attempt = 1, grounding.UngroundedFigures });
-                    messages.Add(new ChatMessage(ChatRole.User, AgentPrompts.GroundingCorrection(grounding.UngroundedFigures)));
+                    messages.Add(new ChatMessage(ChatRole.User, promptProvider.GroundingCorrection(grounding.UngroundedFigures)));
 
                     (answer, outcome) = await AskModelAsync(messages, chatOptions, toolCalls, timeout.Token);
                     grounding = Validate(answer, toolCalls, request.Message);

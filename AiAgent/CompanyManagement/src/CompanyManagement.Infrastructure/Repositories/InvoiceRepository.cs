@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Invoices;
+using CompanyManagement.Application.Models.Invoices;
 using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;

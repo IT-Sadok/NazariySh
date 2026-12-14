@@ -1,8 +1,8 @@
-using CompanyManagement.Application.DTOs.Campaigns;
-using CompanyManagement.Application.DTOs.Orders;
+using CompanyManagement.Application.Models.Campaigns;
+using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using CompanyManagement.Api.DTOs;
+using CompanyManagement.Api.Models;
 
 namespace CompanyManagement.Api.Controllers;
 

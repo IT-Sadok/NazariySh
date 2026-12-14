@@ -16,8 +16,10 @@ public static class DependencyInjection
     {
         services.Configure<AgentOptions>(configuration.GetSection(AgentOptions.SectionName));
         services.Configure<PolicyOptions>(configuration.GetSection(PolicyOptions.SectionName));
+        services.Configure<PromptOptions>(configuration.GetSection(PromptOptions.SectionName));
 
         services.AddSingleton<IPolicyState, PolicyState>();
+        services.AddSingleton<IPromptProvider, PromptProvider>();
         services.AddSingleton<IProposalExecutor, ProposalExecutor>();
         services.AddSingleton<IProposalService, ProposalService>();
         services.AddSingleton<IAgentRunner, AgentRunner>();

@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Placements;
+using CompanyManagement.Application.Models.Placements;
 using CompanyManagement.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 

@@ -1,4 +1,4 @@
-using BudgetAgent.Application.DTOs.Notifications;
+using BudgetAgent.Application.Models.Notifications;
 
 namespace BudgetAgent.Application.Notifications;
 

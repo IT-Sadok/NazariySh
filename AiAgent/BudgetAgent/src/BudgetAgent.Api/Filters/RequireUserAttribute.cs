@@ -1,4 +1,4 @@
-using BudgetAgent.Api.DTOs;
+using BudgetAgent.Api.Models;
 using BudgetAgent.Api.ExceptionHandling;
 using CompanyManagement.Common.Exceptions;
 using Microsoft.AspNetCore.Mvc.Filters;

@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Brands;
+using CompanyManagement.Application.Models.Brands;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Common.Exceptions;

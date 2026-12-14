@@ -1,5 +1,5 @@
 using CompanyManagement.Common.Pagination;
-using CompanyManagement.Application.DTOs.Clients;
+using CompanyManagement.Application.Models.Clients;
 
 namespace CompanyManagement.Application.Interfaces;
 

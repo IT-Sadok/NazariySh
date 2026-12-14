@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Placements;
+using CompanyManagement.Application.Models.Placements;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;

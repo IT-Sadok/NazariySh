@@ -1,5 +1,5 @@
-using BudgetAgent.Application.DTOs.Audit;
-using BudgetAgent.Application.DTOs.Notifications;
+using BudgetAgent.Application.Models.Audit;
+using BudgetAgent.Application.Models.Notifications;
 
 namespace BudgetAgent.Application.Monitoring;
 

@@ -1,4 +1,4 @@
-using BudgetAgent.Application.DTOs.Agent;
+using BudgetAgent.Application.Models.Agent;
 
 namespace BudgetAgent.Application.Agent;
 

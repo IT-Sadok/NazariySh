@@ -1,4 +1,4 @@
-using BudgetAgent.Application.DTOs.Proposals;
+using BudgetAgent.Application.Models.Proposals;
 
 namespace BudgetAgent.Application.Proposals;
 

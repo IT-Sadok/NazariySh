@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Brands;
+using CompanyManagement.Application.Models.Brands;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;

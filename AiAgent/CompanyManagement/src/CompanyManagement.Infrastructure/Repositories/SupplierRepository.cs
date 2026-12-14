@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Suppliers;
+using CompanyManagement.Application.Models.Suppliers;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;

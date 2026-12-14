@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Orders;
+using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Mapping;

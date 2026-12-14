@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Campaigns;
+using CompanyManagement.Application.Models.Campaigns;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Repositories;

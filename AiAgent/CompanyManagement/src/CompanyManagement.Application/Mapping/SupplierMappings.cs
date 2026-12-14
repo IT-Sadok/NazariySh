@@ -1,4 +1,4 @@
-using CompanyManagement.Application.DTOs.Suppliers;
+using CompanyManagement.Application.Models.Suppliers;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Mapping;
