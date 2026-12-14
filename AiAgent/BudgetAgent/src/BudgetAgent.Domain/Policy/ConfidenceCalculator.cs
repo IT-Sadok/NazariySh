@@ -2,9 +2,9 @@ using BudgetAgent.Domain.Options;
 
 namespace BudgetAgent.Domain.Policy;
 
-public static class ConfidenceCalculator
+public class ConfidenceCalculator : IConfidenceCalculator
 {
-    public static ConfidenceResult Compute(ConfidenceInput input, PolicyOptions options, DateTimeOffset now)
+    public ConfidenceResult Compute(ConfidenceInput input, PolicyOptions options, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(options);

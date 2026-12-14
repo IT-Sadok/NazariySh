@@ -3,7 +3,7 @@ using BudgetAgent.Domain.Models;
 
 namespace BudgetAgent.Domain.Policy;
 
-public static class BaselineRecommender
+public class BaselineRecommender : IBaselineRecommender
 {
     public const decimal OverspendTolerance = 0.05m;
     public const decimal UnderPacing = 0.80m;
@@ -11,7 +11,7 @@ public static class BaselineRecommender
     public const decimal SupplierEcpmRatio = 1.3m;
     public const decimal SupplierCtrRatio = 0.7m;
 
-    public static BaselineRecommendation Recommend(BudgetSnapshot snapshot)
+    public BaselineRecommendation Recommend(BudgetSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 

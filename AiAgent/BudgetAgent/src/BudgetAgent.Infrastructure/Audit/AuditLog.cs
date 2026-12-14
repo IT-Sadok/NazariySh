@@ -21,10 +21,10 @@ internal sealed class AuditLog(IOptions<AuditOptions> options, ITimeProvider clo
     public void StartRun(string runId, string userId, object? data = null)
     {
         _runOwners[runId] = userId;
-        Write(runId, "RunStarted", data);
+        Write(runId, AuditEventType.RunStarted, data);
     }
 
-    public void Write(string runId, string type, object? data = null)
+    public void Write(string runId, AuditEventType type, object? data = null)
     {
         var auditEvent = new AuditEvent($"evt-{Guid.NewGuid():N}"[..16], runId, clock.UtcNow, type, data);
         _events.Enqueue(auditEvent);

@@ -1,9 +1,9 @@
 using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Application.Validation;
 using CompanyManagement.Common.Exceptions;
-using CompanyManagement.Domain.Entities;
 using FluentValidation;
 
 namespace CompanyManagement.Application.Services;
@@ -19,8 +19,7 @@ public class SupplierSwitchService(
     {
         await requestValidator.ValidateAndThrowAsync(request, cancellationToken);
 
-        var fingerprint = new OrderFingerprint(
-            OrderKinds.SupplierSwitch, request.BrandId, request.CampaignId, null, request.FromSupplierId, request.ToSupplierId, request.Amount, request.Currency);
+        var fingerprint = request.ToFingerprint();
 
         return await orderService.ExecuteAsync(idempotencyKey, fingerprint, async () =>
         {
@@ -36,7 +35,7 @@ public class SupplierSwitchService(
             var remaining = await campaignService.GetRemainingBudgetAsync(campaign.Id, cancellationToken);
             SpendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, remaining);
 
-            return new OrderDraft(OrderKinds.SupplierSwitch, request.BrandId, request.CampaignId, null, request.FromSupplierId, request.ToSupplierId, request.Amount, request.Currency);
+            return request.ToDraft();
         }, cancellationToken);
     }
 }

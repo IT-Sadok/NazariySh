@@ -1,6 +1,7 @@
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
 using BudgetAgent.Application.Common;
+using BudgetAgent.Application.Mapping;
 using BudgetAgent.Application.Models.Execution;
 using BudgetAgent.Application.Models.Notifications;
 using BudgetAgent.Application.Exceptions;
@@ -88,7 +89,7 @@ public class ProposalExecutor(
                 actor,
                 $"Company API already had order {order.Id} for this idempotency key; nothing new was placed.",
                 clock.UtcNow));
-            audit.Write(proposal.RunId, "ProposalExecutionReplayed", new { proposalId = proposal.Id, order, actor });
+            audit.Write(proposal.RunId, AuditEventType.ProposalExecutionReplayed, new { proposalId = proposal.Id, order, actor });
             notifications.Add(new NewNotification(
                 Severity: "Info",
                 BrandId: action.BrandId,
@@ -100,7 +101,7 @@ public class ProposalExecutor(
         }
 
         store.Transition(proposal, new ProposalTransitionRequest(ProposalStatus.Executed, actor, $"Company API order {order.Id}.", clock.UtcNow));
-        audit.Write(proposal.RunId, "ProposalExecuted", new { proposalId = proposal.Id, order, actor });
+        audit.Write(proposal.RunId, AuditEventType.ProposalExecuted, new { proposalId = proposal.Id, order, actor });
         notifications.Add(new NewNotification(
             Severity: "Info",
             BrandId: action.BrandId,
@@ -136,11 +137,11 @@ public class ProposalExecutor(
         return action.Type switch
         {
             ActionType.TopUp => orderGateway.IncreaseCampaignBudgetAsync(
-                IncreaseBudgetRequest.From(action), action.IdempotencyKey, cancellationToken),
+                action.ToIncreaseBudgetRequest(), action.IdempotencyKey, cancellationToken),
             ActionType.BuyPlacements => orderGateway.OrderPlacementAsync(
-                PlacementOrderRequest.From(action), action.IdempotencyKey, cancellationToken),
+                action.ToPlacementOrderRequest(), action.IdempotencyKey, cancellationToken),
             ActionType.SwitchSupplier => orderGateway.SwitchSupplierAsync(
-                SupplierSwitchRequest.From(action), action.IdempotencyKey, cancellationToken),
+                action.ToSupplierSwitchRequest(), action.IdempotencyKey, cancellationToken),
             _ => throw new ConflictException($"{action.Type} cannot be executed.")
         };
     }
@@ -149,7 +150,7 @@ public class ProposalExecutor(
     {
         proposal.FailureReason = reason;
         store.Transition(proposal, new ProposalTransitionRequest(ProposalStatus.Failed, actor, reason, clock.UtcNow));
-        audit.Write(proposal.RunId, "ProposalFailed", new { proposalId = proposal.Id, reason });
+        audit.Write(proposal.RunId, AuditEventType.ProposalFailed, new { proposalId = proposal.Id, reason });
         notifications.Add(new NewNotification(
             Severity: "Warning",
             BrandId: proposal.Action.BrandId,

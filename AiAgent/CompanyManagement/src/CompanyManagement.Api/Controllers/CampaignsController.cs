@@ -2,6 +2,7 @@ using CompanyManagement.Application.Models.Campaigns;
 using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using CompanyManagement.Api.Mapping;
 using CompanyManagement.Api.Models;
 
 namespace CompanyManagement.Api.Controllers;
@@ -42,7 +43,7 @@ public class CampaignsController(
         [FromHeader(Name = "Idempotency-Key")] string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        var request = new BudgetIncreaseRequest(campaignId, model.Amount, model.Currency);
+        var request = model.ToRequest(campaignId);
         var result = await campaignBudgetService.IncreaseBudgetAsync(request, idempotencyKey, cancellationToken);
         return ToActionResult(result);
     }
@@ -56,7 +57,7 @@ public class CampaignsController(
         [FromHeader(Name = "Idempotency-Key")] string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        var request = new PlacementOrderRequest(model.BrandId, campaignId, model.PlacementId, model.Amount, model.Currency);
+        var request = model.ToRequest(campaignId);
         var result = await placementOrderService.OrderAsync(request, idempotencyKey, cancellationToken);
         return ToActionResult(result);
     }
@@ -70,7 +71,7 @@ public class CampaignsController(
         [FromHeader(Name = "Idempotency-Key")] string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        var request = new SupplierSwitchRequest(model.BrandId, campaignId, model.FromSupplierId, model.ToSupplierId, model.Amount, model.Currency);
+        var request = model.ToRequest(campaignId);
         var result = await supplierSwitchService.SwitchAsync(request, idempotencyKey, cancellationToken);
         return ToActionResult(result);
     }

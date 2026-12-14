@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace BudgetAgent.Domain.Grounding;
 
-public static partial class NumberGroundingValidator
+public partial class NumberGroundingValidator : INumberGroundingValidator
 {
     private const string Months = @"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?";
 
@@ -25,7 +25,7 @@ public static partial class NumberGroundingValidator
     [GeneratedRegex(@"\d{1,3}(?:,\d{3})+(?:\.\d+)?")]
     private static partial Regex GroupedSourceNumber();
 
-    public static GroundingResult Validate(string answer, IEnumerable<string> sources)
+    public GroundingResult Validate(string answer, IEnumerable<string> sources)
     {
         ArgumentNullException.ThrowIfNull(answer);
         ArgumentNullException.ThrowIfNull(sources);

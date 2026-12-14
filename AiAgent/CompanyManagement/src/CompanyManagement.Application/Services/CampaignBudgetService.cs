@@ -1,10 +1,10 @@
 using CompanyManagement.Application.Models.Campaigns;
 using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Application.Validation;
 using CompanyManagement.Common.Exceptions;
-using CompanyManagement.Domain.Entities;
 using FluentValidation;
 
 namespace CompanyManagement.Application.Services;
@@ -19,8 +19,7 @@ public class CampaignBudgetService(
     {
         await requestValidator.ValidateAndThrowAsync(request, cancellationToken);
 
-        var fingerprint = new OrderFingerprint(
-            OrderKinds.BudgetIncrease, null, request.CampaignId, null, null, null, request.Amount, request.Currency);
+        var fingerprint = request.ToFingerprint();
 
         return await orderService.ExecuteAsync(idempotencyKey, fingerprint, async () =>
         {
@@ -32,7 +31,7 @@ public class CampaignBudgetService(
             SpendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, balance.Unallocated);
 
             campaign.Budget += request.Amount;
-            return new OrderDraft(OrderKinds.BudgetIncrease, campaign.BrandId, campaign.Id, null, null, null, request.Amount, request.Currency);
+            return request.ToDraft(campaign.BrandId);
         }, cancellationToken);
     }
 }

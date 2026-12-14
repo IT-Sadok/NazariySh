@@ -20,25 +20,4 @@ public record ProposalDetailsResponse(
     IReadOnlyList<ProposalTransition> History,
     int? ExecutionOrderId,
     string? FailureReason,
-    string? ReviewerReason)
-{
-    public static ProposalDetailsResponse From(Proposal proposal)
-    {
-        return new ProposalDetailsResponse(
-            proposal.Id,
-            proposal.Action,
-            proposal.RunId,
-            proposal.RequestedBy,
-            proposal.Trigger,
-            proposal.CreatedAt,
-            proposal.SnapshotAtDecision,
-            proposal.BaselineType,
-            proposal.Confidence,
-            proposal.Evaluation,
-            proposal.Status,
-            proposal.History.ToList(),
-            proposal.ExecutionOrderId,
-            proposal.FailureReason,
-            proposal.ReviewerReason);
-    }
-}
+    string? ReviewerReason);

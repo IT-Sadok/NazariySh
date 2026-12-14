@@ -1,7 +1,7 @@
 using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Validation;
-using CompanyManagement.Domain.Entities;
 using FluentValidation;
 
 namespace CompanyManagement.Application.Services;
@@ -16,8 +16,7 @@ public class PlacementOrderService(
     {
         await requestValidator.ValidateAndThrowAsync(request, cancellationToken);
 
-        var fingerprint = new OrderFingerprint(
-            OrderKinds.PlacementOrder, request.BrandId, request.CampaignId, request.PlacementId, null, null, request.Amount, request.Currency);
+        var fingerprint = request.ToFingerprint();
 
         return await orderService.ExecuteAsync(idempotencyKey, fingerprint, async () =>
         {
@@ -27,7 +26,7 @@ public class PlacementOrderService(
             var remaining = await campaignService.GetRemainingBudgetAsync(campaign.Id, cancellationToken);
             SpendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, remaining);
 
-            return new OrderDraft(OrderKinds.PlacementOrder, request.BrandId, request.CampaignId, request.PlacementId, null, null, request.Amount, request.Currency);
+            return request.ToDraft();
         }, cancellationToken);
     }
 }

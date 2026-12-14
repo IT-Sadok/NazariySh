@@ -3,7 +3,7 @@ using BudgetAgent.McpServer.Metrics.Models;
 using BudgetAgent.McpServer.Models;
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.CompanyApi.Models;
-using BudgetAgent.McpServer.Mappers;
+using BudgetAgent.McpServer.Mapping;
 using BudgetAgent.McpServer.Tools;
 using CompanyManagement.Common.Time;
 using Microsoft.Extensions.Options;

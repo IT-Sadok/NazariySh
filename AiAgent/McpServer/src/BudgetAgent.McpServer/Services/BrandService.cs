@@ -1,5 +1,6 @@
 using BudgetAgent.McpServer.CompanyApi;
 using BudgetAgent.McpServer.Interfaces;
+using BudgetAgent.McpServer.Mapping;
 using BudgetAgent.McpServer.Models;
 using CompanyManagement.Common.Time;
 
@@ -12,7 +13,7 @@ public class BrandService(ICompanyApiClient companyApi, ITimeProvider clock) : I
         var brands = await companyApi.GetActiveBrandsAsync(accessibleBrandIds, ct);
 
         var items = brands
-            .Select(b => new ActiveBrand(b.Id, b.Name, b.PoId!.Value, b.PoStart!.Value, b.PoEnd!.Value, b.Currency!))
+            .Select(b => b.ToActiveBrand())
             .ToList();
 
         return new ActiveBrandsResult(items, items.Count, clock.UtcNow);

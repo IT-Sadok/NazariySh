@@ -1,9 +1,9 @@
 using BudgetAgent.McpServer.CompanyApi.Models;
 using BudgetAgent.McpServer.Metrics.Models;
 
-namespace BudgetAgent.McpServer.Mappers;
+namespace BudgetAgent.McpServer.Mapping;
 
-public static class DeliveryMapper
+public static class DeliveryMappings
 {
     public static DeliveryFact ToFact(this DeliveryModel delivery)
     {

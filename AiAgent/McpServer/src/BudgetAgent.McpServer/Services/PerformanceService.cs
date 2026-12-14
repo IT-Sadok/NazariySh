@@ -1,6 +1,6 @@
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.CompanyApi.Models;
-using BudgetAgent.McpServer.Mappers;
+using BudgetAgent.McpServer.Mapping;
 using BudgetAgent.McpServer.Metrics;
 using BudgetAgent.McpServer.Models;
 using BudgetAgent.McpServer.Tools;

@@ -3,9 +3,9 @@ using BudgetAgent.Domain.Options;
 
 namespace BudgetAgent.Domain.Policy;
 
-public static class PolicyEngine
+public class PolicyEngine : IPolicyEngine
 {
-    public static PolicyEvaluation Evaluate(PolicyInput input, PolicyOptions options, DateTimeOffset now)
+    public PolicyEvaluation Evaluate(PolicyInput input, PolicyOptions options, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(options);

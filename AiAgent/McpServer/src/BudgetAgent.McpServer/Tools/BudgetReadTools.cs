@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using BudgetAgent.McpServer.CompanyApi;
 using BudgetAgent.McpServer.Interfaces;
+using BudgetAgent.McpServer.Mapping;
 using BudgetAgent.McpServer.Models;
 using BudgetAgent.McpServer.Tools.Models;
 using CompanyManagement.Common.Time;
@@ -53,19 +54,7 @@ public class BudgetReadTools(
 
         await userContext.EnsureBrandAccessAsync(po.BrandId, ct);
 
-        return new PoBalanceResult(
-            po.Id,
-            po.BrandId,
-            po.Currency,
-            po.StartDate,
-            po.EndDate,
-            po.Lines,
-            po.Total,
-            po.Allocated,
-            po.Total - po.Allocated,
-            po.Lines.Any(l => l.Currency != po.Currency),
-            clock.UtcNow,
-            po.LastSyncedAt);
+        return po.ToBalanceResult(clock.UtcNow);
     }
 
     [McpServerTool(Name = "get_invoices", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
