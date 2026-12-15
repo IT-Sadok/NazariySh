@@ -1,4 +1,3 @@
-using BudgetAgent.Application.Models.Audit;
 
 namespace BudgetAgent.Application.Audit;
 

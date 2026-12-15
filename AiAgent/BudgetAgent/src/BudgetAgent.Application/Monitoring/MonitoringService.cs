@@ -22,7 +22,7 @@ public class MonitoringService(
         return found.Select(n => n.ToResponse()).ToList();
     }
 
-    public IReadOnlyList<AuditEvent> GetRun(string runId)
+    public IReadOnlyList<AuditEventResponse> GetRun(string runId)
     {
         var userId = userContext.UserId;
         var owner = audit.GetRunOwner(runId);
@@ -36,11 +36,11 @@ public class MonitoringService(
             throw new ForbiddenException($"User '{userId}' has no access to run '{runId}'.");
         }
 
-        return audit.GetRun(runId);
+        return audit.GetRun(runId).Select(e => e.ToResponse()).ToList();
     }
 
-    public IReadOnlyList<AuditEvent> GetRecent(int limit)
+    public IReadOnlyList<AuditEventResponse> GetRecent(int limit)
     {
-        return audit.Recent(limit, userContext.UserId);
+        return audit.Recent(limit, userContext.UserId).Select(e => e.ToResponse()).ToList();
     }
 }

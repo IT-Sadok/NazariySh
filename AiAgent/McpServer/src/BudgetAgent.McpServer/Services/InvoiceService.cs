@@ -14,7 +14,7 @@ public class InvoiceService(ICompanyApiClient companyApi, ISnapshotService snaps
         var start = request.From ?? po.StartDate;
         var end = request.To ?? po.EndDate;
 
-        var query = new InvoicesQuery(start, end, Page: Math.Max(1, request.Page), PageSize: Math.Max(1, request.PageSize));
+        var query = new InvoicesQueryRequest { From = start, To = end, PageNumber = Math.Max(1, request.Page), PageSize = Math.Max(1, request.PageSize) };
         var result = await companyApi.GetInvoicesAsync(request.BrandId, query, ct);
 
         return new InvoicePageResult(

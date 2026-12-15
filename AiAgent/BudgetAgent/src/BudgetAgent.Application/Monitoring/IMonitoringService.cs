@@ -7,7 +7,7 @@ public interface IMonitoringService
 {
     Task<IReadOnlyList<NotificationResponse>> GetNotificationsAsync(int? brandId, CancellationToken cancellationToken);
 
-    IReadOnlyList<AuditEvent> GetRun(string runId);
+    IReadOnlyList<AuditEventResponse> GetRun(string runId);
 
-    IReadOnlyList<AuditEvent> GetRecent(int limit);
+    IReadOnlyList<AuditEventResponse> GetRecent(int limit);
 }

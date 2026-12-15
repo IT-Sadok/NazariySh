@@ -1,7 +1,6 @@
 using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Mapping;
-using CompanyManagement.Application.Validation;
 using FluentValidation;
 
 namespace CompanyManagement.Application.Services;
@@ -10,7 +9,8 @@ public class PlacementOrderService(
     ICampaignService campaignService,
     IPlacementService placementService,
     IOrderService orderService,
-    IValidator<PlacementOrderRequest> requestValidator) : IPlacementOrderService
+    IValidator<PlacementOrderRequest> requestValidator,
+    ISpendValidator spendValidator) : IPlacementOrderService
 {
     public async Task<OrderResult> OrderAsync(PlacementOrderRequest request, string idempotencyKey, CancellationToken cancellationToken)
     {
@@ -24,7 +24,7 @@ public class PlacementOrderService(
             await placementService.EnsureExistsAsync(request.PlacementId, cancellationToken);
 
             var remaining = await campaignService.GetRemainingBudgetAsync(campaign.Id, cancellationToken);
-            SpendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, remaining);
+            spendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, remaining);
 
             return request.ToDraft();
         }, cancellationToken);

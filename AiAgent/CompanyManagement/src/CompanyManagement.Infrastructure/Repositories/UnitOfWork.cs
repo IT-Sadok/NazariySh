@@ -13,7 +13,9 @@ public class UnitOfWork(CompanyDbContext dbContext) : IUnitOfWork
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken)
+    public async Task<IDbContextTransaction> BeginTransactionAsync(
+        IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
+        CancellationToken cancellationToken = default)
     {
         return await dbContext.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
     }

@@ -4,13 +4,13 @@ namespace BudgetAgent.Application.Proposals;
 
 public interface IProposalService
 {
-    Task<ProposalView> SubmitAsync(SubmitProposalRequest request, CancellationToken cancellationToken);
+    Task<ProposalResponse> SubmitAsync(SubmitProposalRequest request, CancellationToken cancellationToken);
 
-    Task<ProposalView> AcceptAsync(int proposalId, CancellationToken cancellationToken);
+    Task<ProposalResponse> AcceptAsync(int proposalId, CancellationToken cancellationToken);
 
-    Task<ProposalView> RejectAsync(int proposalId, string? reason, CancellationToken cancellationToken);
+    Task<ProposalResponse> RejectAsync(int proposalId, string? reason, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<ProposalView>> GetAllAsync(ProposalsQueryRequest request, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ProposalResponse>> GetAllAsync(ProposalsQueryRequest request, CancellationToken cancellationToken);
 
     Task<ProposalDetailsResponse> GetAsync(int id, CancellationToken cancellationToken);
 

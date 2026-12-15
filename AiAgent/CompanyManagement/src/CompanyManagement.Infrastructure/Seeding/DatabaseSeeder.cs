@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CompanyManagement.Infrastructure.Seeding;
 
-internal sealed class DatabaseSeeder(CompanyDbContext db, ITimeProvider clock) : IDatabaseSeeder
+public class DatabaseSeeder(CompanyDbContext db, ITimeProvider clock) : IDatabaseSeeder
 {
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {

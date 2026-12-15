@@ -60,9 +60,9 @@ public static class ProposalMappings
                 proposal.Confidence.BaselineAgreement));
     }
 
-    public static ProposalView ToView(this Proposal proposal)
+    public static ProposalResponse ToResponse(this Proposal proposal)
     {
-        return new ProposalView(
+        return new ProposalResponse(
             proposal.Id,
             proposal.ActionType,
             proposal.BrandId,

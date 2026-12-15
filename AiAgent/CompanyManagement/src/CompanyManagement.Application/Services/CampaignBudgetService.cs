@@ -3,7 +3,6 @@ using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
-using CompanyManagement.Application.Validation;
 using CompanyManagement.Common.Exceptions;
 using FluentValidation;
 
@@ -13,7 +12,8 @@ public class CampaignBudgetService(
     ICampaignRepository campaignRepository,
     IPoBalanceService poBalanceService,
     IOrderService orderService,
-    IValidator<BudgetIncreaseRequest> requestValidator) : ICampaignBudgetService
+    IValidator<BudgetIncreaseRequest> requestValidator,
+    ISpendValidator spendValidator) : ICampaignBudgetService
 {
     public async Task<OrderResult> IncreaseBudgetAsync(BudgetIncreaseRequest request, string idempotencyKey, CancellationToken cancellationToken)
     {
@@ -28,7 +28,7 @@ public class CampaignBudgetService(
                 ?? throw new NotFoundException($"Campaign '{request.CampaignId}' was not found.");
 
             var balance = await poBalanceService.GetAsync(campaign.PoId, cancellationToken);
-            SpendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, balance.Unallocated);
+            spendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, balance.Unallocated);
 
             campaign.Budget += request.Amount;
             return request.ToDraft(campaign.BrandId);

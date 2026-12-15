@@ -2,7 +2,6 @@ using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
-using CompanyManagement.Application.Validation;
 using CompanyManagement.Common.Exceptions;
 using FluentValidation;
 
@@ -13,7 +12,8 @@ public class SupplierSwitchService(
     ISupplierService supplierService,
     IDeliveryRepository deliveryRepository,
     IOrderService orderService,
-    IValidator<SupplierSwitchRequest> requestValidator) : ISupplierSwitchService
+    IValidator<SupplierSwitchRequest> requestValidator,
+    ISpendValidator spendValidator) : ISupplierSwitchService
 {
     public async Task<OrderResult> SwitchAsync(SupplierSwitchRequest request, string idempotencyKey, CancellationToken cancellationToken)
     {
@@ -33,7 +33,7 @@ public class SupplierSwitchService(
             }
 
             var remaining = await campaignService.GetRemainingBudgetAsync(campaign.Id, cancellationToken);
-            SpendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, remaining);
+            spendValidator.EnsureCanSpend(request.Amount, request.Currency, campaign.Currency, remaining);
 
             return request.ToDraft();
         }, cancellationToken);

@@ -1,11 +1,12 @@
+using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Domain.Entities;
 
 namespace CompanyManagement.Application.Utilities;
 
-public static class CommittedSpendCalculator
+public class CommittedSpendCalculator : ICommittedSpendCalculator
 {
     // A placement order stays committed until that placement has delivered its amount after the order date.
-    public static decimal Outstanding(IEnumerable<ExecutedOrder> placementOrders, IReadOnlyList<DeliveryRecord> deliveries)
+    public decimal Outstanding(IEnumerable<ExecutedOrder> placementOrders, IReadOnlyList<DeliveryRecord> deliveries)
     {
         return placementOrders
             .Where(o => o.PlacementId is not null)

@@ -1,5 +1,7 @@
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Services;
+using CompanyManagement.Application.Utilities;
+using CompanyManagement.Application.Validation;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,6 +21,9 @@ public static class DependencyInjection
         services.AddScoped<ISupplierService, SupplierService>();
         services.AddScoped<IPlacementService, PlacementService>();
         services.AddScoped<IUserAccessService, UserAccessService>();
+
+        services.AddSingleton<ICommittedSpendCalculator, CommittedSpendCalculator>();
+        services.AddSingleton<ISpendValidator, SpendValidator>();
 
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<ICampaignBudgetService, CampaignBudgetService>();

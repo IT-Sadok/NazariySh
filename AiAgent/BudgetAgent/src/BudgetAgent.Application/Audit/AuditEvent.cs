@@ -1,5 +1,3 @@
-using BudgetAgent.Application.Audit;
-
-namespace BudgetAgent.Application.Models.Audit;
+namespace BudgetAgent.Application.Audit;
 
 public record AuditEvent(string Id, string RunId, DateTimeOffset At, AuditEventType Type, object? Data);

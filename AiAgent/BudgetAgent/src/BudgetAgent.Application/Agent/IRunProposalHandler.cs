@@ -7,7 +7,7 @@ namespace BudgetAgent.Application.Agent;
 
 public interface IRunProposalHandler
 {
-    Task<ProposalView?> HandleAsync(
+    Task<ProposalResponse?> HandleAsync(
         string runId,
         AgentRunRequest request,
         string outcome,

@@ -9,7 +9,11 @@ using CompanyManagement.Common.Time;
 
 namespace BudgetAgent.McpServer.Services;
 
-public class PerformanceService(ICompanyApiClient companyApi, ISnapshotService snapshots, ITimeProvider clock) : IPerformanceService
+public class PerformanceService(
+    ICompanyApiClient companyApi,
+    ISnapshotService snapshots,
+    IEffectivenessCalculator effectivenessCalculator,
+    ITimeProvider clock) : IPerformanceService
 {
     public async Task<SupplierPerformanceResult> GetSupplierPerformanceAsync(PerformanceRequest request, CancellationToken ct)
     {
@@ -20,7 +24,7 @@ public class PerformanceService(ICompanyApiClient companyApi, ISnapshotService s
         var supplier = await companyApi.GetSupplierAsync(request.SupplierId, ct)
             ?? throw ToolErrors.NotFound($"Supplier '{request.SupplierId}' was not found.");
 
-        var facts = (await companyApi.GetDeliveriesAsync(request.BrandId, new DeliveryQuery(start, end, SupplierId: request.SupplierId), ct))
+        var facts = (await companyApi.GetDeliveriesAsync(request.BrandId, new DeliveriesQueryRequest(start, end, SupplierId: request.SupplierId), ct))
             .Select(d => d.ToFact())
             .ToList();
 
@@ -29,7 +33,7 @@ public class PerformanceService(ICompanyApiClient companyApi, ISnapshotService s
             po.Currency,
             start,
             end,
-            EffectivenessCalculator.Calculate(supplier.Id, supplier.Name, facts),
+            effectivenessCalculator.Calculate(supplier.Id, supplier.Name, facts),
             supplier.Notes,
             clock.UtcNow);
     }
@@ -41,13 +45,13 @@ public class PerformanceService(ICompanyApiClient companyApi, ISnapshotService s
         var end = request.To ?? clock.Today;
 
         var placements = await companyApi.GetPlacementsAsync(request.SupplierId, ct);
-        var deliveries = await companyApi.GetDeliveriesAsync(request.BrandId, new DeliveryQuery(start, end, SupplierId: request.SupplierId), ct);
+        var deliveries = await companyApi.GetDeliveriesAsync(request.BrandId, new DeliveriesQueryRequest(start, end, SupplierId: request.SupplierId), ct);
 
         var items = placements
             .Select(p => new PlacementPerformanceItem(
                 p.Id,
                 p.Cpm,
-                EffectivenessCalculator.Calculate(p.Id, p.Name, deliveries.Where(d => d.PlacementId == p.Id).Select(d => d.ToFact()).ToList())))
+                effectivenessCalculator.Calculate(p.Id, p.Name, deliveries.Where(d => d.PlacementId == p.Id).Select(d => d.ToFact()).ToList())))
             .ToList();
 
         return new PlacementPerformanceResult(request.BrandId, request.SupplierId, po.Currency, start, end, items, clock.UtcNow);
@@ -57,7 +61,7 @@ public class PerformanceService(ICompanyApiClient companyApi, ISnapshotService s
     {
         var yesterday = clock.Today.AddDays(-1);
         var end = yesterday < campaign.EndDate ? yesterday : campaign.EndDate;
-        var facts = (await companyApi.GetDeliveriesAsync(campaign.BrandId, new DeliveryQuery(campaign.StartDate, end, CampaignId: campaign.Id), ct))
+        var facts = (await companyApi.GetDeliveriesAsync(campaign.BrandId, new DeliveriesQueryRequest(campaign.StartDate, end, CampaignId: campaign.Id), ct))
             .Select(d => d.ToFact())
             .ToList();
 
@@ -72,7 +76,7 @@ public class PerformanceService(ICompanyApiClient companyApi, ISnapshotService s
             campaign.Budget,
             campaign.TargetImpressions,
             plannedToDate,
-            EffectivenessCalculator.Calculate(campaign.Id, campaign.Name, facts, plannedToDate),
+            effectivenessCalculator.Calculate(campaign.Id, campaign.Name, facts, plannedToDate),
             clock.UtcNow);
     }
 }

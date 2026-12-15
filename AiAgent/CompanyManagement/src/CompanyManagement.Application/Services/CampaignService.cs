@@ -2,7 +2,6 @@ using CompanyManagement.Application.Models.Campaigns;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Repositories;
-using CompanyManagement.Application.Utilities;
 using CompanyManagement.Common.Exceptions;
 
 namespace CompanyManagement.Application.Services;
@@ -11,7 +10,8 @@ public class CampaignService(
     ICampaignRepository campaignRepository,
     IClientRepository clientRepository,
     IDeliveryRepository deliveryRepository,
-    IExecutedOrderRepository executedOrderRepository) : ICampaignService
+    IExecutedOrderRepository executedOrderRepository,
+    ICommittedSpendCalculator committedSpendCalculator) : ICampaignService
 {
     public async Task<CampaignResponse> GetByIdAsync(int campaignId, CancellationToken cancellationToken)
     {
@@ -49,7 +49,7 @@ public class CampaignService(
         var placementOrders = await executedOrderRepository.GetPlacementOrdersByCampaignAsync(campaignId, cancellationToken);
 
         var delivered = campaignDeliveries.Sum(d => d.Cost);
-        var committed = CommittedSpendCalculator.Outstanding(placementOrders, campaignDeliveries);
+        var committed = committedSpendCalculator.Outstanding(placementOrders, campaignDeliveries);
         return campaign.Budget - delivered - committed;
     }
 }

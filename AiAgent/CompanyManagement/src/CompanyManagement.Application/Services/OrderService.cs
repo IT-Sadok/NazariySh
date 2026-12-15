@@ -1,4 +1,3 @@
-using System.Data;
 using CompanyManagement.Application.Models.Orders;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Mapping;
@@ -23,7 +22,7 @@ public class OrderService(
 
         // Read committed on purpose: each read after the lock must see orders committed by the previous holder,
         // while a repeatable-read snapshot would be taken before the lock is granted.
-        await using var transaction = await unitOfWork.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+        await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
         await executedOrderRepository.LockForExecutionAsync(cancellationToken);
 
         var existing = await executedOrderRepository.FindByIdempotencyKeyAsync(idempotencyKey, cancellationToken);

@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using BudgetAgent.McpServer.CompanyApi;
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.Mapping;
 using BudgetAgent.McpServer.Models;
@@ -12,13 +11,14 @@ namespace BudgetAgent.McpServer.Tools;
 
 [McpServerToolType]
 public class BudgetReadTools(
-    ICompanyApiClient companyApi,
     IUserContext userContext,
     ISnapshotService snapshotService,
-    ITimeProvider clock,
     IBrandService brandService,
     IInvoiceService invoiceService,
-    IPerformanceService performanceService)
+    IPerformanceService performanceService,
+    IPurchaseOrderService purchaseOrderService,
+    ICampaignService campaignService,
+    ITimeProvider clock)
 {
     [McpServerTool(Name = "list_active_brands", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Lists the brands the caller can access that have an active purchase order (PO), with brand id, name, PO id and PO period. " +
@@ -49,8 +49,7 @@ public class BudgetReadTools(
         [Description("PO id, a number, for example 1002.")] int poId,
         CancellationToken ct)
     {
-        var po = await companyApi.GetPurchaseOrderAsync(poId, ct)
-            ?? throw ToolErrors.NotFound($"PO '{poId}' was not found.");
+        var po = await purchaseOrderService.GetByIdAsync(poId, ct);
 
         await userContext.EnsureBrandAccessAsync(po.BrandId, ct);
 
@@ -109,8 +108,7 @@ public class BudgetReadTools(
         [Description("Campaign id, a number. Campaign ids come from get_budget_snapshot.")] int campaignId,
         CancellationToken ct = default)
     {
-        var campaign = await companyApi.GetCampaignAsync(campaignId, ct)
-            ?? throw ToolErrors.NotFound($"Campaign '{campaignId}' was not found.");
+        var campaign = await campaignService.GetByIdAsync(campaignId, ct);
 
         await userContext.EnsureBrandAccessAsync(campaign.BrandId, ct);
         return await performanceService.GetCampaignEffectivenessAsync(campaign, ct);

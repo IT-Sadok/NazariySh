@@ -7,15 +7,13 @@ using BudgetAgent.McpServer.CompanyApi.Models;
 using BudgetAgent.McpServer.Mapping;
 using BudgetAgent.McpServer.Tools;
 using CompanyManagement.Common.Time;
-using Microsoft.Extensions.Options;
-using BudgetAgent.McpServer.Options;
 using BudgetAgent.McpServer.CompanyApi;
 
 namespace BudgetAgent.McpServer.Services;
 
 public class SnapshotService(
     ICompanyApiClient companyApi,
-    IOptions<MetricsOptions> metricsOptions,
+    IMetricsCalculator metricsCalculator,
     ITimeProvider clock) : ISnapshotService
 {
     public async Task<PurchaseOrderModel> GetActivePoAsync(int brandId, CancellationToken ct)
@@ -34,7 +32,7 @@ public class SnapshotService(
         var po = await GetActivePoAsync(brandId, ct);
 
         var campaigns = (await companyApi.GetCampaignsAsync(brandId, ct)).Where(c => c.PoId == po.Id).ToList();
-        var deliveries = await companyApi.GetDeliveriesAsync(brandId, new DeliveryQuery(po.StartDate, po.EndDate), ct);
+        var deliveries = await companyApi.GetDeliveriesAsync(brandId, new DeliveriesQueryRequest(po.StartDate, po.EndDate), ct);
         var invoiced = await companyApi.GetInvoicedTotalAsync(po, ct);
         var supplierIds = deliveries.Select(d => d.SupplierId).ToHashSet();
         var suppliers = await companyApi.GetSuppliersAsync(supplierIds, ct);
@@ -62,7 +60,7 @@ public class SnapshotService(
             LastSyncedAt = po.LastSyncedAt
         };
 
-        return new MetricsCalculator(metricsOptions.Value).Calculate(input, clock.UtcNow);
+        return metricsCalculator.Calculate(input, clock.UtcNow);
     }
 
     // A placement order stays committed until that placement has delivered its amount after the order date. A supplier switch only moves budget, so it commits nothing.

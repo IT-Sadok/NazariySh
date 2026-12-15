@@ -38,7 +38,6 @@ public static class DependencyInjection
 
         services.Configure<AnthropicOptions>(configuration.GetSection(AnthropicOptions.SectionName));
         services.Configure<ServicesOptions>(configuration.GetSection(ServicesOptions.SectionName));
-        services.Configure<AuditOptions>(configuration.GetSection(AuditOptions.SectionName));
 
         services
             .AddChatClient(CreateAnthropicClient)

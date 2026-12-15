@@ -19,7 +19,9 @@ public class UnitOfWork(BudgetAgentDbContext db) : IUnitOfWork
         db.ChangeTracker.Clear();
     }
 
-    public async Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken)
+    public async Task<IDbContextTransaction> BeginTransactionAsync(
+        IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
+        CancellationToken cancellationToken = default)
     {
         return await db.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
     }

@@ -30,7 +30,7 @@ public class ProposalService(
     ITimeProvider clock,
     IUserContext userContext) : IProposalService
 {
-    public async Task<ProposalView> SubmitAsync(SubmitProposalRequest request, CancellationToken cancellationToken)
+    public async Task<ProposalResponse> SubmitAsync(SubmitProposalRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -98,7 +98,7 @@ public class ProposalService(
                 ?? throw new ConflictException($"The proposal already open for '{action.IdempotencyKey}' was resolved a moment ago; submit the action again.");
 
             audit.Write(context.RunId, AuditEventType.ProposalDeduplicated, new { existingProposalId = duplicate.Id, action.IdempotencyKey });
-            return duplicate.ToView();
+            return duplicate.ToResponse();
         }
 
         audit.Write(context.RunId, AuditEventType.PolicyDecision, new
@@ -114,14 +114,14 @@ public class ProposalService(
         if (proposal.Status == ProposalStatus.AutoApproved)
         {
             var executed = await executor.ExecuteAsync(proposal, ProposalActors.PolicyEngine);
-            return executed.ToView();
+            return executed.ToResponse();
         }
 
         await NotifyAsync(proposal);
-        return proposal.ToView();
+        return proposal.ToResponse();
     }
 
-    public async Task<ProposalView> AcceptAsync(int proposalId, CancellationToken cancellationToken)
+    public async Task<ProposalResponse> AcceptAsync(int proposalId, CancellationToken cancellationToken)
     {
         var userId = userContext.UserId;
         var proposal = await GetAccessibleAsync(proposalId, userId, cancellationToken);
@@ -132,10 +132,10 @@ public class ProposalService(
         audit.Write(proposal.RunId, AuditEventType.ProposalAccepted, new { proposalId, userId });
 
         var executed = await executor.ExecuteAsync(proposal, userId);
-        return executed.ToView();
+        return executed.ToResponse();
     }
 
-    public async Task<ProposalView> RejectAsync(int proposalId, string? reason, CancellationToken cancellationToken)
+    public async Task<ProposalResponse> RejectAsync(int proposalId, string? reason, CancellationToken cancellationToken)
     {
         var userId = userContext.UserId;
         var proposal = await GetAccessibleAsync(proposalId, userId, cancellationToken);
@@ -149,16 +149,16 @@ public class ProposalService(
         await SaveProposalAsync(proposal, cancellationToken);
         audit.Write(proposal.RunId, AuditEventType.ProposalRejected, new { proposalId, userId, reason });
 
-        return proposal.ToView();
+        return proposal.ToResponse();
     }
 
-    public async Task<IReadOnlyList<ProposalView>> GetAllAsync(ProposalsQueryRequest request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ProposalResponse>> GetAllAsync(ProposalsQueryRequest request, CancellationToken cancellationToken)
     {
         await ExpireDueAsync(cancellationToken);
 
         var brandIds = await dataReader.ListActiveBrandIdsAsync(userContext.UserId, cancellationToken);
         var found = await proposals.GetAllAsync(request, brandIds, cancellationToken);
-        return found.Select(p => p.ToView()).ToList();
+        return found.Select(p => p.ToResponse()).ToList();
     }
 
     public async Task<ProposalDetailsResponse> GetAsync(int id, CancellationToken cancellationToken)

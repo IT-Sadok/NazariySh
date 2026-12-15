@@ -7,6 +7,7 @@ using BudgetAgent.Application.Proposals;
 using BudgetAgent.Domain.Grounding;
 using BudgetAgent.Domain.Options;
 using BudgetAgent.Domain.Policy;
+using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -36,6 +37,8 @@ public static class DependencyInjection
         services.AddScoped<IRunProposalHandler, RunProposalHandler>();
         services.AddScoped<IAgentRunner, AgentRunner>();
         services.AddScoped<IMonitoringService, MonitoringService>();
+
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 
         return services;
     }

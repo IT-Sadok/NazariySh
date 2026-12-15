@@ -1,4 +1,3 @@
-using System.Data;
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Budget;
 using BudgetAgent.Application.Common;
@@ -48,7 +47,7 @@ public class ProposalExecutor(
         try
         {
             // A transaction-scoped advisory lock serializes executions per brand across instances; it is released on commit or rollback.
-            await using var transaction = await unitOfWork.BeginTransactionAsync(IsolationLevel.ReadCommitted, timeout.Token);
+            await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken: timeout.Token);
             await proposals.LockBrandForExecutionAsync(proposal.BrandId, timeout.Token);
             await ExecuteExclusiveAsync(proposal, actor, timeout.Token);
             await transaction.CommitAsync(CancellationToken.None);

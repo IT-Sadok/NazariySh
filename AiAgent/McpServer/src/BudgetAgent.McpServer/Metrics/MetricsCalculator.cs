@@ -2,17 +2,13 @@ using BudgetAgent.McpServer.Enums;
 using BudgetAgent.McpServer.Metrics.Models;
 using BudgetAgent.McpServer.Models;
 using BudgetAgent.McpServer.Options;
+using Microsoft.Extensions.Options;
 
 namespace BudgetAgent.McpServer.Metrics;
 
-public class MetricsCalculator
+public class MetricsCalculator(IOptions<MetricsOptions> options, IEffectivenessCalculator effectivenessCalculator) : IMetricsCalculator
 {
-    private readonly MetricsOptions _options;
-
-    public MetricsCalculator(MetricsOptions? options = null)
-    {
-        _options = options ?? new MetricsOptions();
-    }
+    private readonly MetricsOptions _options = options.Value;
 
     public BudgetSnapshot Calculate(SnapshotInput input, DateTimeOffset now)
     {
@@ -165,7 +161,7 @@ public class MetricsCalculator
         return (decimal)Math.Sqrt((double)variance) / mean;
     }
 
-    private static List<SupplierSpend> SupplierBreakdown(
+    private List<SupplierSpend> SupplierBreakdown(
         IReadOnlyList<SupplierInput> suppliers,
         List<DeliveryFact> deliveries,
         decimal totalDelivered)
@@ -176,7 +172,7 @@ public class MetricsCalculator
             .GroupBy(d => d.SupplierId)
             .Select(g =>
             {
-                var metrics = EffectivenessCalculator.Calculate(g.Key, names.GetValueOrDefault(g.Key, $"Supplier {g.Key}"), g.ToList());
+                var metrics = effectivenessCalculator.Calculate(g.Key, names.GetValueOrDefault(g.Key, $"Supplier {g.Key}"), g.ToList());
                 var share = totalDelivered > 0 ? metrics.Cost / totalDelivered * 100 : 0m;
                 return new SupplierSpend(
                     g.Key,

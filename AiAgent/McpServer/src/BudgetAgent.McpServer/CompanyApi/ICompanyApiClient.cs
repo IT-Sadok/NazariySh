@@ -16,11 +16,11 @@ public interface ICompanyApiClient
 
     Task<CampaignModel?> GetCampaignAsync(int campaignId, CancellationToken ct);
 
-    Task<IReadOnlyList<DeliveryModel>> GetDeliveriesAsync(int brandId, DeliveryQuery query, CancellationToken ct);
+    Task<IReadOnlyList<DeliveryModel>> GetDeliveriesAsync(int brandId, DeliveriesQueryRequest query, CancellationToken ct);
 
     Task<bool> HasDeliveriesAsync(int campaignId, int supplierId, CancellationToken ct);
 
-    Task<InvoicePageModel> GetInvoicesAsync(int brandId, InvoicesQuery query, CancellationToken ct);
+    Task<InvoicePageModel> GetInvoicesAsync(int brandId, InvoicesQueryRequest query, CancellationToken ct);
 
     Task<decimal> GetInvoicedTotalAsync(PurchaseOrderModel po, CancellationToken ct);
 

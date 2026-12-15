@@ -9,7 +9,7 @@ public record ChatResponse(
     string Answer,
     bool Grounded,
     IReadOnlyList<string> UngroundedFigures,
-    ProposalView? Proposal,
+    ProposalResponse? Proposal,
     RunUsage Usage,
     IReadOnlyList<string> ToolCalls,
     long LatencyMs);

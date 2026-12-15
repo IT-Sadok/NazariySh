@@ -17,7 +17,7 @@ public class RunProposalHandler(
     IAuditLog audit,
     ILogger<RunProposalHandler> logger) : IRunProposalHandler
 {
-    public async Task<ProposalView?> HandleAsync(
+    public async Task<ProposalResponse?> HandleAsync(
         string runId,
         AgentRunRequest request,
         string outcome,

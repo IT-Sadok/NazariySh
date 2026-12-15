@@ -6,6 +6,7 @@ using BudgetAgent.Application.Exceptions;
 using BudgetAgent.Application.Models.Agent;
 using BudgetAgent.Application.Options;
 using BudgetAgent.Domain.Grounding;
+using FluentValidation;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -19,6 +20,7 @@ public class AgentRunner(
     IAuditLog audit,
     IOptions<AgentOptions> agentOptions,
     IPromptProvider promptProvider,
+    IValidator<AgentRunRequest> requestValidator,
     ILogger<AgentRunner> logger) : IAgentRunner
 {
     private const int MaxAuditedResultLength = 8_000;
@@ -27,6 +29,7 @@ public class AgentRunner(
     public async Task<AgentRunResult> RunAsync(AgentRunRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        await requestValidator.ValidateAndThrowAsync(request, cancellationToken);
 
         var options = agentOptions.Value;
         var runId = $"run-{Guid.NewGuid():N}"[..16];

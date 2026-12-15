@@ -2,20 +2,16 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using BudgetAgent.Application.Audit;
 using BudgetAgent.Application.Common;
-using BudgetAgent.Application.Models.Audit;
-using BudgetAgent.Infrastructure.Options;
 using CompanyManagement.Common.Time;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace BudgetAgent.Infrastructure.Audit;
 
-internal sealed class AuditLog(IOptions<AuditOptions> options, ITimeProvider clock, ILogger<AuditLog> logger) : IAuditLog
+public class AuditLog(ITimeProvider clock, ILogger<AuditLog> logger) : IAuditLog
 {
     private const int MaxEventsInMemory = 20_000;
 
     private readonly ConcurrentQueue<AuditEvent> _events = new();
-    private readonly Lock _fileLock = new();
     private readonly ConcurrentDictionary<string, string> _runOwners = new();
 
     public void StartRun(string runId, string userId, object? data = null)
@@ -32,7 +28,7 @@ internal sealed class AuditLog(IOptions<AuditOptions> options, ITimeProvider clo
         {
         }
 
-        AppendToFile(auditEvent);
+        LogEvent(auditEvent);
     }
 
     public string? GetRunOwner(string runId)
@@ -53,27 +49,19 @@ internal sealed class AuditLog(IOptions<AuditOptions> options, ITimeProvider clo
             .ToList();
     }
 
-    private void AppendToFile(AuditEvent auditEvent)
+    private void LogEvent(AuditEvent auditEvent)
     {
-        var directory = options.Value.Directory;
-        if (string.IsNullOrWhiteSpace(directory))
+        if (!logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        try
-        {
-            var line = JsonSerializer.Serialize(auditEvent, JsonDefaults.Options);
-            var path = Path.Combine(directory, $"audit-{auditEvent.At:yyyyMMdd}.jsonl");
-            lock (_fileLock)
-            {
-                Directory.CreateDirectory(directory);
-                File.AppendAllText(path, line + Environment.NewLine);
-            }
-        }
-        catch (IOException ex)
-        {
-            logger.LogWarning(ex, "Could not write audit event {EventId} to file", auditEvent.Id);
-        }
+        var data = auditEvent.Data is null ? null : JsonSerializer.Serialize(auditEvent.Data, JsonDefaults.Options);
+        logger.LogInformation(
+            "Audit {EventType} for run {RunId} ({EventId}): {Data}",
+            auditEvent.Type,
+            auditEvent.RunId,
+            auditEvent.Id,
+            data);
     }
 }

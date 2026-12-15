@@ -2,9 +2,9 @@ using BudgetAgent.McpServer.Metrics.Models;
 
 namespace BudgetAgent.McpServer.Metrics;
 
-public static class EffectivenessCalculator
+public class EffectivenessCalculator : IEffectivenessCalculator
 {
-    public static EffectivenessMetrics Calculate(
+    public EffectivenessMetrics Calculate(
         int id,
         string name,
         IReadOnlyCollection<DeliveryFact> deliveries,

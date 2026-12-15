@@ -57,7 +57,7 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
         return GetOrNullAsync<CampaignModel>($"campaigns/{campaignId}", ct);
     }
 
-    public async Task<IReadOnlyList<DeliveryModel>> GetDeliveriesAsync(int brandId, DeliveryQuery query, CancellationToken ct)
+    public async Task<IReadOnlyList<DeliveryModel>> GetDeliveriesAsync(int brandId, DeliveriesQueryRequest query, CancellationToken ct)
     {
         var parameters = new Dictionary<string, string?>
         {
@@ -76,7 +76,7 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
         return await httpClient.GetFromJsonAsync<bool>($"campaigns/{campaignId}/suppliers/{supplierId}/has-deliveries", JsonOptions, ct);
     }
 
-    public async Task<InvoicePageModel> GetInvoicesAsync(int brandId, InvoicesQuery query, CancellationToken ct)
+    public async Task<InvoicePageModel> GetInvoicesAsync(int brandId, InvoicesQueryRequest query, CancellationToken ct)
     {
         var parameters = new Dictionary<string, string?>
         {
@@ -84,7 +84,7 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
             ["from"] = query.From.ToString("yyyy-MM-dd"),
             ["to"] = query.To.ToString("yyyy-MM-dd"),
             ["poId"] = query.PoId?.ToString(),
-            ["pageNumber"] = query.Page.ToString(),
+            ["pageNumber"] = query.PageNumber.ToString(),
             ["pageSize"] = query.PageSize.ToString()
         };
 
@@ -95,7 +95,7 @@ public class CompanyApiClient(HttpClient httpClient) : ICompanyApiClient
 
     public async Task<decimal> GetInvoicedTotalAsync(PurchaseOrderModel po, CancellationToken ct)
     {
-        var page = await GetInvoicesAsync(po.BrandId, new InvoicesQuery(po.StartDate, po.EndDate, po.Id, PageSize: 1), ct);
+        var page = await GetInvoicesAsync(po.BrandId, new InvoicesQueryRequest { From = po.StartDate, To = po.EndDate, PoId = po.Id, PageSize = 1 }, ct);
         return page.TotalAmount;
     }
 

@@ -1,30 +1,14 @@
-using System.Text.Json.Serialization;
-using BudgetAgent.McpServer.CompanyApi;
+using BudgetAgent.McpServer;
 using BudgetAgent.McpServer.Interfaces;
 using BudgetAgent.McpServer.Services;
-using BudgetAgent.McpServer.Options;
-using CompanyManagement.Common.Time;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton<ITimeProvider, SystemTimeProvider>();
 builder.Services.AddHttpContextAccessor();
-builder.Services.Configure<MetricsOptions>(builder.Configuration.GetSection(MetricsOptions.SectionName));
-
-builder.Services.AddHttpClient<ICompanyApiClient, CompanyApiClient>(client =>
-{
-    var baseUrl = builder.Configuration["Services:CompanyApi"]
-        ?? throw new InvalidOperationException("Services:CompanyApi is not configured.");
-
-    client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/api/");
-});
-
 builder.Services.AddScoped<IUserContext, UserContext>();
-builder.Services.AddScoped<ISnapshotService, SnapshotService>();
-builder.Services.AddScoped<IBrandService, BrandService>();
-builder.Services.AddScoped<IInvoiceService, InvoiceService>();
-builder.Services.AddScoped<IPerformanceService, PerformanceService>();
-builder.Services.AddScoped<IProposalService, ProposalService>();
+
+builder.Services.AddApplication(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration);
 
 // Add the MCP services: the transport to use (http) and the tools to register.
 builder.Services

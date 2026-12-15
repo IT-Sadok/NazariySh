@@ -2,7 +2,7 @@ using BudgetAgent.Domain.Enums;
 
 namespace BudgetAgent.Application.Models.Proposals;
 
-public record ProposalView(
+public record ProposalResponse(
     int Id,
     ActionType Type,
     int BrandId,
