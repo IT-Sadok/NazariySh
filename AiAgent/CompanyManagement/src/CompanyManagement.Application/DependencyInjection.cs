@@ -1,3 +1,5 @@
+using CompanyManagement.Application.Interfaces;
+using CompanyManagement.Application.Services;
 using CompanyManagement.Common.Messaging;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +13,8 @@ public static class DependencyInjection
         var currentAssembly = typeof(DependencyInjection).Assembly;
 
         services.AddMessaging(currentAssembly);
+        services.AddScoped<IAuthTokenService, AuthTokenService>();
+
         services.AddValidatorsFromAssembly(currentAssembly, includeInternalTypes: true);
 
         return services;

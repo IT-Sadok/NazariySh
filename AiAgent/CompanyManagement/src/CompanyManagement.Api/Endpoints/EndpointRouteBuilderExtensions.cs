@@ -9,5 +9,7 @@ public static class EndpointRouteBuilderExtensions
         var api = app.MapGroup(ApiRoutePrefix);
 
         api.MapGet("ping", () => TypedResults.Ok("pong"));
+
+        api.MapAuthEndpoints();
     }
 }

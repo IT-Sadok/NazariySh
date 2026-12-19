@@ -13,7 +13,9 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.16" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
@@ -24,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CompanyManagement.Application\CompanyManagement.Application.csproj" />
+    <ProjectReference Include="..\..\src\CompanyManagement.Infrastructure\CompanyManagement.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
