@@ -1,4 +1,3 @@
-using System.Data;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -13,10 +12,8 @@ public class UnitOfWork(CompanyDbContext dbContext) : IUnitOfWork
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<IDbContextTransaction> BeginTransactionAsync(
-        IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
-        CancellationToken cancellationToken = default)
+    public async Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken)
     {
-        return await dbContext.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
+        return await dbContext.Database.BeginTransactionAsync(cancellationToken);
     }
 }

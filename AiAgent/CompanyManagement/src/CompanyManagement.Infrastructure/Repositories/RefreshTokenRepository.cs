@@ -1,12 +1,11 @@
 using CompanyManagement.Application.Repositories;
-using CompanyManagement.Common.Time;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace CompanyManagement.Infrastructure.Repositories;
 
-public class RefreshTokenRepository(CompanyDbContext db, ITimeProvider clock) : IRefreshTokenRepository
+public class RefreshTokenRepository(CompanyDbContext db, TimeProvider clock) : IRefreshTokenRepository
 {
     public void Add(RefreshToken token)
     {
@@ -20,7 +19,7 @@ public class RefreshTokenRepository(CompanyDbContext db, ITimeProvider clock) : 
 
     public async Task RevokeAllForUserAsync(Guid userId, CancellationToken cancellationToken)
     {
-        var now = clock.UtcNow.UtcDateTime;
+        var now = clock.GetUtcNow().UtcDateTime;
 
         await db.RefreshTokens
             .Where(t => t.UserId == userId && t.RevokedAt == null)

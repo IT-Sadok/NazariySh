@@ -1,6 +1,6 @@
 using BudgetAgent.Application.Features.Chat.Commands.AskAgent;
 using BudgetAgent.Application.Models.Chat;
-using CompanyManagement.Common.Messaging;
+using CompanyManagement.Common.Mediator;
 
 namespace BudgetAgent.Api.Endpoints;
 
@@ -11,9 +11,9 @@ public static class ChatEndpoints
         var group = app.MapGroup("chat")
             .WithTags("Chat");
 
-        group.MapPost("", async (ChatRequest request, ISender sender, CancellationToken cancellationToken) =>
+        group.MapPost("", async (ChatMessageRequest request, ISender sender, CancellationToken cancellationToken) =>
         {
-            var response = await sender.SendAsync(new AskAgentCommand(request), cancellationToken);
+            var response = await sender.SendAsync<AskAgentCommand, ChatResponse>(new AskAgentCommand(request), cancellationToken);
             return TypedResults.Ok(response);
         });
     }

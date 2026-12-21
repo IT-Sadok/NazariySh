@@ -1,4 +1,4 @@
-using CompanyManagement.Common.Messaging;
+using CompanyManagement.Common.Mediator;
 using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Models.Auth;
 using CompanyManagement.Application.Repositories;
@@ -29,7 +29,7 @@ internal sealed class RegisterCommandHandler(UserManager<User> userManager, IUni
             EmailConfirmed = true
         };
 
-        await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
+        await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
 
         EnsureSucceeded(await userManager.CreateAsync(user, request.Password), "Failed to create user");
         EnsureSucceeded(await userManager.AddToRoleAsync(user, AuthRoles.User), $"Failed to add role '{AuthRoles.User}'");

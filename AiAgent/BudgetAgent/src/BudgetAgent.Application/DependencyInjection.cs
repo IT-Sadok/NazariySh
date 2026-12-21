@@ -1,4 +1,4 @@
-using CompanyManagement.Common.Messaging;
+using CompanyManagement.Common.Mediator;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,7 +10,7 @@ public static class DependencyInjection
     {
         var currentAssembly = typeof(DependencyInjection).Assembly;
 
-        services.AddMessaging(currentAssembly);
+        services.AddMediator(currentAssembly);
         services.AddValidatorsFromAssembly(currentAssembly, includeInternalTypes: true);
 
         return services;

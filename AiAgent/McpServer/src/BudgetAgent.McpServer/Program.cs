@@ -1,14 +1,13 @@
 using CompanyManagement.Common.Auth;
-using CompanyManagement.Common.Messaging;
-using CompanyManagement.Common.Time;
+using CompanyManagement.Common.Mediator;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAuthorization();
 
-builder.Services.AddSingleton<ITimeProvider, SystemTimeProvider>();
-builder.Services.AddMessaging(typeof(Program).Assembly);
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddMediator(typeof(Program).Assembly);
 
 builder.Services
     .AddMcpServer()

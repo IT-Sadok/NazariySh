@@ -1,7 +1,6 @@
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Common.Auth;
-using CompanyManagement.Common.Time;
 using CompanyManagement.Domain.Entities;
 using CompanyManagement.Infrastructure.Data;
 using CompanyManagement.Infrastructure.Repositories;
@@ -27,7 +26,7 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString);
         });
 
-        services.AddSingleton<ITimeProvider, SystemTimeProvider>();
+        services.AddSingleton(TimeProvider.System);
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();

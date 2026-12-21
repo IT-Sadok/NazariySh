@@ -1,7 +1,7 @@
 using FluentValidation;
 using FluentValidation.Results;
 
-namespace CompanyManagement.Common.Messaging.Behaviors;
+namespace CompanyManagement.Common.Mediator.Behaviors;
 
 internal static class ValidatorExtensions
 {

@@ -1,9 +1,8 @@
-using CompanyManagement.Common.Messaging;
+using CompanyManagement.Common.Mediator;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Models.Auth;
 using CompanyManagement.Application.Repositories;
 using CompanyManagement.Common.Exceptions;
-using CompanyManagement.Common.Time;
 using CompanyManagement.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
@@ -13,7 +12,7 @@ internal sealed class RefreshTokenCommandHandler(
     UserManager<User> userManager,
     IRefreshTokenRepository refreshTokenRepository,
     ICookieService cookieService,
-    ITimeProvider clock,
+    TimeProvider clock,
     IAuthTokenService authTokenService) : ICommandHandler<RefreshTokenCommand, LoginResponse>
 {
     private const string InvalidRefreshTokenMessage = "Invalid refresh token.";
@@ -38,7 +37,7 @@ internal sealed class RefreshTokenCommandHandler(
             throw new UnauthorizedException("Refresh token re-use detected. All sessions revoked.");
         }
 
-        var now = clock.UtcNow.UtcDateTime;
+        var now = clock.GetUtcNow().UtcDateTime;
 
         if (now >= stored.ExpiresAt)
         {

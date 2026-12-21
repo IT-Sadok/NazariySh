@@ -26,7 +26,7 @@ public class RefreshTokenCommandHandlerTests : AuthHandlerTestBase
         var stored = StoreRefreshToken(CreateRefreshToken(user.Id, ValidToken));
         var expected = new LoginResponse(
             AccessToken,
-            Clock.UtcNow.UtcDateTime,
+            Clock.GetUtcNow().UtcDateTime,
             new AuthUserResponse(user.Id, user.DisplayName, Email, [AuthRoles.User]));
         _authTokenService
             .IssueAsync(Arg.Any<User>(), Arg.Any<RefreshToken?>(), Arg.Any<CancellationToken>())
@@ -35,7 +35,7 @@ public class RefreshTokenCommandHandlerTests : AuthHandlerTestBase
         var response = await CreateHandler().HandleAsync(new RefreshTokenCommand(), CancellationToken.None);
 
         response.ShouldBe(expected);
-        stored.RevokedAt.ShouldBe(Clock.UtcNow.UtcDateTime);
+        stored.RevokedAt.ShouldBe(Clock.GetUtcNow().UtcDateTime);
         await _authTokenService.Received(1).IssueAsync(
             Arg.Is<User>(u => u.Id == user.Id),
             stored,
@@ -66,7 +66,7 @@ public class RefreshTokenCommandHandlerTests : AuthHandlerTestBase
     public async Task HandleAsync_Should_ThrowUnauthorizedAndRemoveCookie_When_TokenIsExpired()
     {
         var user = await CreateUserAsync();
-        StoreRefreshToken(CreateRefreshToken(user.Id, ExpiredToken, expiresAt: Clock.UtcNow.UtcDateTime.AddMinutes(-1)));
+        StoreRefreshToken(CreateRefreshToken(user.Id, ExpiredToken, expiresAt: Clock.GetUtcNow().UtcDateTime.AddMinutes(-1)));
 
         await Should.ThrowAsync<UnauthorizedException>(
             () => CreateHandler().HandleAsync(new RefreshTokenCommand(), CancellationToken.None));
@@ -79,7 +79,7 @@ public class RefreshTokenCommandHandlerTests : AuthHandlerTestBase
     public async Task HandleAsync_Should_RevokeAllSessionsAndRemoveCookie_When_RevokedTokenIsReused()
     {
         var user = await CreateUserAsync();
-        StoreRefreshToken(CreateRefreshToken(user.Id, RevokedToken, revokedAt: Clock.UtcNow.UtcDateTime.AddMinutes(-1)));
+        StoreRefreshToken(CreateRefreshToken(user.Id, RevokedToken, revokedAt: Clock.GetUtcNow().UtcDateTime.AddMinutes(-1)));
 
         await Should.ThrowAsync<UnauthorizedException>(
             () => CreateHandler().HandleAsync(new RefreshTokenCommand(), CancellationToken.None));

@@ -1,4 +1,4 @@
-using CompanyManagement.Common.Messaging;
+using CompanyManagement.Common.Mediator;
 
 namespace CompanyManagement.Application.Features.Auth.Commands.Logout;
 

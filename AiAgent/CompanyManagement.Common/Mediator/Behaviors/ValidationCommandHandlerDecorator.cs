@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace CompanyManagement.Common.Messaging.Behaviors;
+namespace CompanyManagement.Common.Mediator.Behaviors;
 
 internal sealed class ValidationCommandHandlerDecorator<TCommand, TResponse>(
     ICommandHandler<TCommand, TResponse> innerHandler,

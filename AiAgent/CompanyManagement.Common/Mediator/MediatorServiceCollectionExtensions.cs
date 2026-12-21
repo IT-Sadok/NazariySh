@@ -1,12 +1,12 @@
 using System.Reflection;
-using CompanyManagement.Common.Messaging.Behaviors;
+using CompanyManagement.Common.Mediator.Behaviors;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CompanyManagement.Common.Messaging;
+namespace CompanyManagement.Common.Mediator;
 
-public static class MessagingServiceCollectionExtensions
+public static class MediatorServiceCollectionExtensions
 {
-    public static IServiceCollection AddMessaging(this IServiceCollection services, params Assembly[] handlerAssemblies)
+    public static IServiceCollection AddMediator(this IServiceCollection services, params Assembly[] handlerAssemblies)
     {
         ArgumentNullException.ThrowIfNull(handlerAssemblies);
 

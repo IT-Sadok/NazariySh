@@ -89,7 +89,7 @@ public abstract class AuthHandlerTestBase : HandlerTestBase
             Id = Guid.NewGuid(),
             UserId = userId,
             Token = token,
-            ExpiresAt = expiresAt ?? Clock.UtcNow.UtcDateTime.AddDays(RefreshTokenLifetimeInDays),
+            ExpiresAt = expiresAt ?? Clock.GetUtcNow().UtcDateTime.AddDays(RefreshTokenLifetimeInDays),
             RevokedAt = revokedAt
         };
     }

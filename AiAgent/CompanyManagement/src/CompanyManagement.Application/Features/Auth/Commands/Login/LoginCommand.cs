@@ -1,4 +1,4 @@
-using CompanyManagement.Common.Messaging;
+using CompanyManagement.Common.Mediator;
 using CompanyManagement.Application.Models.Auth;
 
 namespace CompanyManagement.Application.Features.Auth.Commands.Login;

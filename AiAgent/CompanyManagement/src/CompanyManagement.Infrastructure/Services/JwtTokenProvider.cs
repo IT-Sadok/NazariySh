@@ -4,7 +4,6 @@ using System.Text;
 using CompanyManagement.Application.Models.Auth;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Common.Auth;
-using CompanyManagement.Common.Time;
 using CompanyManagement.Domain.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -12,7 +11,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace CompanyManagement.Infrastructure.Services;
 
-internal sealed class JwtTokenProvider(IOptions<JwtOptions> options, ITimeProvider timeProvider) : ITokenProvider
+internal sealed class JwtTokenProvider(IOptions<JwtOptions> options, TimeProvider timeProvider) : ITokenProvider
 {
     private const int RefreshTokenBytes = 64;
 
@@ -20,11 +19,11 @@ internal sealed class JwtTokenProvider(IOptions<JwtOptions> options, ITimeProvid
 
     private readonly JwtOptions _jwt = options.Value;
 
-    public AccessToken GenerateAccessToken(User user, IEnumerable<string> roles)
+    public AccessTokenModel GenerateAccessToken(User user, IEnumerable<string> roles)
     {
         var claims = GetTokenClaims(user, roles);
 
-        var issuedAt = timeProvider.UtcNow.UtcDateTime;
+        var issuedAt = timeProvider.GetUtcNow().UtcDateTime;
         var expiresAt = issuedAt.AddMinutes(_jwt.AccessTokenExpiryInMinutes);
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));
 
@@ -41,13 +40,13 @@ internal sealed class JwtTokenProvider(IOptions<JwtOptions> options, ITimeProvid
 
         var token = new JsonWebTokenHandler().CreateToken(descriptor);
 
-        return new AccessToken(token, expiresAt);
+        return new AccessTokenModel(token, expiresAt);
     }
 
     public RefreshTokenModel GenerateRefreshToken()
     {
         var value = Convert.ToBase64String(RandomNumberGenerator.GetBytes(RefreshTokenBytes));
-        var expiresAt = timeProvider.UtcNow.UtcDateTime.AddDays(_jwt.RefreshTokenExpiryInDays);
+        var expiresAt = timeProvider.GetUtcNow().UtcDateTime.AddDays(_jwt.RefreshTokenExpiryInDays);
 
         return new RefreshTokenModel(value, expiresAt);
     }

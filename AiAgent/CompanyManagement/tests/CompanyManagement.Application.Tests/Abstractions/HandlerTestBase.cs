@@ -1,5 +1,5 @@
 using CompanyManagement.Application.Tests.Data;
-using CompanyManagement.Common.Time;
+using Microsoft.Extensions.Time.Testing;
 using CompanyManagement.Infrastructure.Data;
 
 namespace CompanyManagement.Application.Tests.Abstractions;
@@ -12,14 +12,12 @@ public abstract class HandlerTestBase : IDisposable
     {
         DbContext = InMemoryDbContextFactory.Create();
 
-        Clock = Substitute.For<ITimeProvider>();
-        Clock.Today.Returns(TestDefaults.Today);
-        Clock.UtcNow.Returns(TestDefaults.UtcNow);
+        Clock = new FakeTimeProvider(TestDefaults.UtcNow);
     }
 
     protected CompanyDbContext DbContext { get; }
 
-    protected ITimeProvider Clock { get; }
+    protected FakeTimeProvider Clock { get; }
 
     public void Dispose()
     {

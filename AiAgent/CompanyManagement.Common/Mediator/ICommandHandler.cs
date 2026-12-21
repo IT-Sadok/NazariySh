@@ -1,4 +1,4 @@
-namespace CompanyManagement.Common.Messaging;
+namespace CompanyManagement.Common.Mediator;
 
 public interface ICommandHandler<in TCommand>
     where TCommand : ICommand

@@ -20,8 +20,8 @@ public class AuthTokenServiceTests : AuthHandlerTestBase
 
     public AuthTokenServiceTests()
     {
-        var now = Clock.UtcNow.UtcDateTime;
-        var accessToken = new AccessToken(AccessTokenValue, now.AddMinutes(30));
+        var now = Clock.GetUtcNow().UtcDateTime;
+        var accessToken = new AccessTokenModel(AccessTokenValue, now.AddMinutes(30));
         _refreshToken = new RefreshTokenModel(RefreshTokenValue, now.AddDays(7));
 
         _tokenProvider.GenerateAccessToken(Arg.Any<User>(), Arg.Any<IEnumerable<string>>()).Returns(accessToken);

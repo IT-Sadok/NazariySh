@@ -1,6 +1,6 @@
 using BudgetAgent.Application.Models.Chat;
-using CompanyManagement.Common.Messaging;
+using CompanyManagement.Common.Mediator;
 
 namespace BudgetAgent.Application.Features.Chat.Commands.AskAgent;
 
-public record AskAgentCommand(ChatRequest Request) : ICommand<ChatResponse>;
+public record AskAgentCommand(ChatMessageRequest Request) : ICommand<ChatResponse>;

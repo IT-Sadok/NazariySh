@@ -21,7 +21,7 @@ public class LoginCommandHandlerTests : AuthHandlerTestBase
         var user = await CreateUserAsync();
         var expected = new LoginResponse(
             AccessToken,
-            Clock.UtcNow.UtcDateTime,
+            Clock.GetUtcNow().UtcDateTime,
             new AuthUserResponse(user.Id, user.DisplayName, Email, [AuthRoles.User]));
         _authTokenService
             .IssueAsync(Arg.Is<User>(u => u.Id == user.Id), replacedToken: null, Arg.Any<CancellationToken>())
