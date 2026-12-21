@@ -1,10 +1,12 @@
 using CompanyManagement.Application.Features.Auth.Commands.Login;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Models.Auth;
+using CompanyManagement.Application.Repositories;
 using CompanyManagement.Application.Tests.Abstractions;
 using CompanyManagement.Common.Auth;
 using CompanyManagement.Common.Exceptions;
 using CompanyManagement.Domain.Entities;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CompanyManagement.Application.Tests.Features.Auth;
 
@@ -14,6 +16,13 @@ public class LoginCommandHandlerTests : AuthHandlerTestBase
     private const string AccessToken = "access-token";
 
     private readonly IAuthTokenService _authTokenService = Substitute.For<IAuthTokenService>();
+    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly IDbContextTransaction _transaction = Substitute.For<IDbContextTransaction>();
+
+    public LoginCommandHandlerTests()
+    {
+        _unitOfWork.BeginTransactionAsync(Arg.Any<CancellationToken>()).Returns(_transaction);
+    }
 
     [Fact]
     public async Task HandleAsync_Should_ReturnIssuedTokens_When_CredentialsAreValid()
@@ -30,6 +39,7 @@ public class LoginCommandHandlerTests : AuthHandlerTestBase
         var response = await CreateHandler().HandleAsync(new LoginCommand(new LoginRequest(Email, Password)), CancellationToken.None);
 
         response.ShouldBe(expected);
+        await _transaction.Received(1).CommitAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -71,10 +81,12 @@ public class LoginCommandHandlerTests : AuthHandlerTestBase
     private async Task AssertNoTokensIssuedAsync()
     {
         await _authTokenService.DidNotReceiveWithAnyArgs().IssueAsync(default!, default, default);
+        await _unitOfWork.DidNotReceiveWithAnyArgs().BeginTransactionAsync(default);
+        await _transaction.DidNotReceiveWithAnyArgs().CommitAsync(default);
     }
 
     private LoginCommandHandler CreateHandler()
     {
-        return new LoginCommandHandler(UserManager, _authTokenService);
+        return new LoginCommandHandler(UserManager, _authTokenService, _unitOfWork);
     }
 }

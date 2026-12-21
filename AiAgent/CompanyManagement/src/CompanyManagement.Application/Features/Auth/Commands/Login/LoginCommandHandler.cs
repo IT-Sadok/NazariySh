@@ -1,14 +1,18 @@
 using CompanyManagement.Common.Mediator;
+using CompanyManagement.Application.Extensions;
 using CompanyManagement.Application.Interfaces;
 using CompanyManagement.Application.Models.Auth;
+using CompanyManagement.Application.Repositories;
 using CompanyManagement.Common.Exceptions;
 using CompanyManagement.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
 namespace CompanyManagement.Application.Features.Auth.Commands.Login;
 
-internal sealed class LoginCommandHandler(UserManager<User> userManager, IAuthTokenService authTokenService)
-    : ICommandHandler<LoginCommand, LoginResponse>
+internal sealed class LoginCommandHandler(
+    UserManager<User> userManager,
+    IAuthTokenService authTokenService,
+    IUnitOfWork unitOfWork) : ICommandHandler<LoginCommand, LoginResponse>
 {
     private const string InvalidCredentialsMessage = "Invalid credentials.";
 
@@ -32,8 +36,15 @@ internal sealed class LoginCommandHandler(UserManager<User> userManager, IAuthTo
             throw new UnauthorizedException(InvalidCredentialsMessage);
         }
 
-        await userManager.ResetAccessFailedCountAsync(user);
+        await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-        return await authTokenService.IssueAsync(user, replacedToken: null, cancellationToken);
+        var resetResult = await userManager.ResetAccessFailedCountAsync(user);
+        resetResult.EnsureSucceeded("Failed to reset access failed count");
+
+        var response = await authTokenService.IssueAsync(user, replacedToken: null, cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+
+        return response;
     }
 }

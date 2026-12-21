@@ -1,4 +1,5 @@
 using CompanyManagement.Common.Mediator;
+using CompanyManagement.Application.Extensions;
 using CompanyManagement.Application.Mapping;
 using CompanyManagement.Application.Models.Auth;
 using CompanyManagement.Application.Repositories;
@@ -31,22 +32,14 @@ internal sealed class RegisterCommandHandler(UserManager<User> userManager, IUni
 
         await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-        EnsureSucceeded(await userManager.CreateAsync(user, request.Password), "Failed to create user");
-        EnsureSucceeded(await userManager.AddToRoleAsync(user, AuthRoles.User), $"Failed to add role '{AuthRoles.User}'");
+        var createResult = await userManager.CreateAsync(user, request.Password);
+        createResult.EnsureSucceeded("Failed to create user");
+
+        var addToRoleResult = await userManager.AddToRoleAsync(user, AuthRoles.User);
+        addToRoleResult.EnsureSucceeded($"Failed to add role '{AuthRoles.User}'");
 
         await transaction.CommitAsync(cancellationToken);
 
         return user.ToResponse([AuthRoles.User]);
-    }
-
-    private static void EnsureSucceeded(IdentityResult result, string message)
-    {
-        if (result.Succeeded)
-        {
-            return;
-        }
-
-        var details = string.Join(", ", result.Errors.Select(e => e.Description));
-        throw new InvalidOperationException($"{message}: {details}");
     }
 }
