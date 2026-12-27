@@ -1,7 +1,7 @@
 using BudgetAgent.Application.Agent.Models;
 using Microsoft.Extensions.AI;
 
-namespace BudgetAgent.Application.Agent;
+namespace BudgetAgent.Application.Agent.Services;
 
 public interface IToolCallExtractor
 {

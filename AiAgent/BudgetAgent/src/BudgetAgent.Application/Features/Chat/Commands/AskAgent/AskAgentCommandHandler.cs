@@ -1,5 +1,6 @@
 using BudgetAgent.Application.Agent;
 using BudgetAgent.Application.Agent.Models;
+using BudgetAgent.Application.Agent.Services;
 using BudgetAgent.Application.Mapping;
 using BudgetAgent.Application.Models.Chat;
 using BudgetAgent.Domain.Enums;
@@ -49,7 +50,7 @@ internal sealed class AskAgentCommandHandler(
         {
             result = new AgentLoopResult(string.Format(TimedOutAnswer, options.TimeoutInSeconds), AgentRunOutcome.TimedOut, []);
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             logger.LogError(exception, "Agent run failed");
             result = new AgentLoopResult(FailedAnswer, AgentRunOutcome.Failed, []);
@@ -64,11 +65,7 @@ internal sealed class AskAgentCommandHandler(
             result.ToolCalls.Count,
             runUsage.TotalTokens);
 
-        return new ChatMessageResponse(
-            result.Answer,
-            result.Outcome,
-            runUsage,
-            result.ToolCalls.Select(call => call.ToResponse()).ToList());
+        return result.ToResponse(runUsage);
     }
 
     private async Task<AgentLoopResult> RunLoopAsync(
@@ -107,7 +104,7 @@ internal sealed class AskAgentCommandHandler(
         {
             AgentRunOutcome.Answered => text.Trim(),
             AgentRunOutcome.Refused => string.IsNullOrWhiteSpace(text) ? RefusedAnswer : text.Trim(),
-            AgentRunOutcome.LoopLimitReached => string.Format(LoopLimitAnswer, options.MaxIterations),
+            AgentRunOutcome.LoopLimitReached => string.IsNullOrWhiteSpace(text) ? string.Format(LoopLimitAnswer, options.MaxIterations) : text.Trim(),
             _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, null)
         };
     }

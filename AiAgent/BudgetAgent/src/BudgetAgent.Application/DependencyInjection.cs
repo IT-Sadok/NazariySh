@@ -1,4 +1,4 @@
-using BudgetAgent.Application.Agent;
+using BudgetAgent.Application.Agent.Services;
 using BudgetAgent.Domain.Options;
 using CompanyManagement.Common.Mediator;
 using FluentValidation;

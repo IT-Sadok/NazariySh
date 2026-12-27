@@ -3,7 +3,7 @@ using BudgetAgent.Infrastructure.Mcp.ToolResultNormalizer;
 using Microsoft.Extensions.AI;
 using ModelContextProtocol.Client;
 
-namespace BudgetAgent.Infrastructure.Mcp;
+namespace BudgetAgent.Infrastructure.Mcp.Tools;
 
 internal sealed class NormalizingMcpTool(McpClientTool innerTool, IToolResultNormalizer normalizer) : DelegatingAIFunction(innerTool)
 {

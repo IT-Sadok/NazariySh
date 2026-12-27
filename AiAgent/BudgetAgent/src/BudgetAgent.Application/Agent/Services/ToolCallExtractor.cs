@@ -3,7 +3,7 @@ using BudgetAgent.Application.Agent.Constants;
 using BudgetAgent.Application.Agent.Models;
 using Microsoft.Extensions.AI;
 
-namespace BudgetAgent.Application.Agent;
+namespace BudgetAgent.Application.Agent.Services;
 
 internal sealed class ToolCallExtractor : IToolCallExtractor
 {

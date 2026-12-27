@@ -2,7 +2,7 @@ using System.Globalization;
 using BudgetAgent.Domain.Options;
 using Microsoft.Extensions.Options;
 
-namespace BudgetAgent.Application.Agent;
+namespace BudgetAgent.Application.Agent.Services;
 
 internal sealed class PromptProvider(IOptionsMonitor<PromptOptions> options, TimeProvider timeProvider) : IPromptProvider
 {

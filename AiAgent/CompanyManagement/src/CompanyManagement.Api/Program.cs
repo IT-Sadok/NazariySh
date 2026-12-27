@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using CompanyManagement.Api.Endpoints;
 using CompanyManagement.Api.ExceptionHandling;
+using CompanyManagement.Api.Extensions;
 using CompanyManagement.Api.Services;
 using CompanyManagement.Application;
 using CompanyManagement.Application.Interfaces;
@@ -37,11 +38,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    var seeder = scope.ServiceProvider.GetRequiredService<IDatabaseSeeder>();
-    await seeder.InitializeAsync(app.Lifetime.ApplicationStopping);
-}
+await app.InitializeDatabaseAsync();
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();

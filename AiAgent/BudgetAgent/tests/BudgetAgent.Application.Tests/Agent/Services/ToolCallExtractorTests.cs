@@ -1,8 +1,8 @@
-using BudgetAgent.Application.Agent;
 using BudgetAgent.Application.Agent.Constants;
+using BudgetAgent.Application.Agent.Services;
 using Microsoft.Extensions.AI;
 
-namespace BudgetAgent.Application.Tests.Agent;
+namespace BudgetAgent.Application.Tests.Agent.Services;
 
 public class ToolCallExtractorTests
 {

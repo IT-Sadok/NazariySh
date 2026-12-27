@@ -1,5 +1,6 @@
 using BudgetAgent.Application.Agent;
 using BudgetAgent.Application.Agent.Models;
+using BudgetAgent.Application.Agent.Services;
 using BudgetAgent.Application.Features.Chat.Commands.AskAgent;
 using BudgetAgent.Application.Models.Chat;
 using BudgetAgent.Domain.Enums;
@@ -70,6 +71,19 @@ public class AskAgentCommandHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_Should_KeepForcedAnswer_When_LoopLimitIsReachedWithText()
+    {
+        _chatClient.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>())
+            .Returns(new ChatResponse(new ChatMessage(ChatRole.Assistant, " Partial answer from the data gathered so far. ")));
+        _outcomeResolver.Resolve(Arg.Any<ChatResponse>()).Returns(AgentRunOutcome.LoopLimitReached);
+
+        var response = await CreateHandler().HandleAsync(CreateCommand(), CancellationToken.None);
+
+        response.Outcome.ShouldBe(AgentRunOutcome.LoopLimitReached);
+        response.Answer.ShouldBe("Partial answer from the data gathered so far.");
+    }
+
+    [Fact]
     public async Task HandleAsync_Should_ReturnTokenBudgetExceeded_When_BudgetRunsOut()
     {
         _chatClient.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>())
@@ -108,6 +122,17 @@ public class AskAgentCommandHandlerTests
 
         response.Outcome.ShouldBe(AgentRunOutcome.Failed);
         response.Answer.ShouldNotContain("Connection refused");
+    }
+
+    [Fact]
+    public async Task HandleAsync_Should_ReturnFailed_When_CancellationComesFromNeitherCallerNorTimeout()
+    {
+        _toolbox.OpenAsync(Arg.Any<CancellationToken>())
+            .Returns<Task<IAgentToolSession>>(_ => throw new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout."));
+
+        var response = await CreateHandler().HandleAsync(CreateCommand(), CancellationToken.None);
+
+        response.Outcome.ShouldBe(AgentRunOutcome.Failed);
     }
 
     [Fact]
