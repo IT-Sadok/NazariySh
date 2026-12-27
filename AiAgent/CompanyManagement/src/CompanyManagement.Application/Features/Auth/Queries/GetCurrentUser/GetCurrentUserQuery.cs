@@ -1,0 +1,6 @@
+using CompanyManagement.Common.Mediator;
+using CompanyManagement.Application.Models.Auth;
+
+namespace CompanyManagement.Application.Features.Auth.Queries.GetCurrentUser;
+
+public record GetCurrentUserQuery : IQuery<AuthUserResponse>;

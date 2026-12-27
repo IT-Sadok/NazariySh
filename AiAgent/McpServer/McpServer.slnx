@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BudgetAgent.McpServer/BudgetAgent.McpServer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BudgetAgent.McpServer.Tests/BudgetAgent.McpServer.Tests.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="../CompanyManagement.Common/CompanyManagement.Common.csproj" />
+  </Folder>
+</Solution>
