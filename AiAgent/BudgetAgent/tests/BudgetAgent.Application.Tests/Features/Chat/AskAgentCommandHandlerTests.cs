@@ -84,14 +84,15 @@ public class AskAgentCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_Should_ReturnTokenBudgetExceeded_When_BudgetRunsOut()
+    public async Task HandleAsync_Should_ReturnLimitReached_When_TokenBudgetRunsOut()
     {
         _chatClient.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>())
             .Returns<Task<ChatResponse>>(_ => throw new TokenBudgetExceededException(_options.MaxTokensPerRun, _options.MaxTokensPerRun));
 
         var response = await CreateHandler().HandleAsync(CreateCommand(), CancellationToken.None);
 
-        response.Outcome.ShouldBe(AgentRunOutcome.TokenBudgetExceeded);
+        response.Outcome.ShouldBe(AgentRunOutcome.LimitReached);
+        response.Answer.ShouldNotContain("token");
         await _session.Received(1).DisposeAsync();
     }
 

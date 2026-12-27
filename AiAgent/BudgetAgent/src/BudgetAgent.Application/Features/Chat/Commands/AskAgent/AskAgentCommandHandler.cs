@@ -25,6 +25,7 @@ internal sealed class AskAgentCommandHandler(
 {
     private const string RefusedAnswer = "The agent declined to answer this request.";
     private const string LoopLimitAnswer = "The agent stopped after {0} tool-call rounds without reaching a final answer.";
+    private const string LimitReachedAnswer = "The agent reached its usage limit before finishing. Try a narrower question.";
     private const string TimedOutAnswer = "The agent did not finish within {0} seconds.";
     private const string FailedAnswer = "The agent could not complete the request.";
 
@@ -42,9 +43,9 @@ internal sealed class AskAgentCommandHandler(
         {
             result = await RunLoopAsync(command.Request.Message, budget, options, linked.Token);
         }
-        catch (TokenBudgetExceededException exception)
+        catch (TokenBudgetExceededException)
         {
-            result = new AgentLoopResult(exception.Message, AgentRunOutcome.TokenBudgetExceeded, []);
+            result = new AgentLoopResult(LimitReachedAnswer, AgentRunOutcome.LimitReached, []);
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {

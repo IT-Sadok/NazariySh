@@ -5,7 +5,7 @@ public enum AgentRunOutcome
     Answered,
     Refused,
     LoopLimitReached,
-    TokenBudgetExceeded,
+    LimitReached,
     TimedOut,
     Failed
 }
