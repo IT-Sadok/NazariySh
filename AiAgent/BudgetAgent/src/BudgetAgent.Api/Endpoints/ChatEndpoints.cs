@@ -13,7 +13,7 @@ public static class ChatEndpoints
 
         group.MapPost("", async (ChatMessageRequest request, ISender sender, CancellationToken cancellationToken) =>
         {
-            var response = await sender.SendAsync<AskAgentCommand, ChatResponse>(new AskAgentCommand(request), cancellationToken);
+            var response = await sender.SendAsync<AskAgentCommand, ChatMessageResponse>(new AskAgentCommand(request), cancellationToken);
             return TypedResults.Ok(response);
         });
     }

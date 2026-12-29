@@ -1,7 +1,10 @@
 using System.Text.Json.Serialization;
 using BudgetAgent.Api.Endpoints;
 using BudgetAgent.Api.ExceptionHandling;
+using BudgetAgent.Api.Services;
 using BudgetAgent.Application;
+using BudgetAgent.Application.Common;
+using BudgetAgent.Infrastructure;
 using CompanyManagement.Common.Auth;
 using Microsoft.AspNetCore.Authorization;
 
@@ -13,7 +16,11 @@ builder.Services.AddAuthorizationBuilder()
         .RequireAuthenticatedUser()
         .Build());
 
-builder.Services.AddApplication();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IAccessTokenProvider, AccessTokenProvider>();
+
+builder.Services.AddApplication(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddValidation();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
